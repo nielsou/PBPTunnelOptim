@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SUPPORTED_LANGS } from '../../locales';
+import { LangFlag } from '../ui/LangFlag';
 
-const LANG_FLAGS = { fr: '🇫🇷', en: '🇬🇧', pl: '🇵🇱' };
 import { Calendar, MapPin, Clock, Info, Mail, Phone, ChevronDown, Building2 } from 'lucide-react';
 import { InputField } from '../ui/InputField';
 import { AddressAutocomplete } from '../ui/AddressAutocomplete';
@@ -90,7 +90,7 @@ export const Step1Event = ({ formData, setFormData, lang, setLang, t, site, zone
                                 : 'border-gray-200 bg-white text-gray-500 hover:border-[#BE2A55]/50'
                                 }`}
                         >
-                            <span className="text-xl">{LANG_FLAGS[code]}</span>
+                            <LangFlag code={code} className="h-4 w-6" />
                             <span className="text-sm font-black">{code.toUpperCase()}</span>
                         </button>
                     ))}

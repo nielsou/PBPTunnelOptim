@@ -1,8 +1,8 @@
 // src/components/steps/Step0Auth.jsx
 import React, { useState } from 'react';
 import { SUPPORTED_LANGS } from '../../locales';
+import { LangFlag } from '../ui/LangFlag';
 
-const LANG_FLAGS = { fr: '🇫🇷', en: '🇬🇧', pl: '🇵🇱' };
 import { Loader2, ChevronRight } from 'lucide-react';
 import { getAxonautCompanyDetails } from '../../services/axonautService';
 
@@ -67,7 +67,7 @@ export const Step0Auth = ({ formData, setFormData, isCalculatorMode, t, lang, se
                             : 'border-gray-200 bg-white text-gray-500 hover:border-[#BE2A55]/50'
                             }`}
                     >
-                        <span className="text-xl">{LANG_FLAGS[code]}</span>
+                        <LangFlag code={code} className="h-4 w-6" />
                         <span className="text-sm font-black">{code.toUpperCase()}</span>
                     </button>
                 ))}
