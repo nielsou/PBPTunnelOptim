@@ -1,5 +1,5 @@
 // src/components/steps/Step2Config.jsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Truck, Video, Zap, Gem, Ban, Music, RefreshCcw, Star, Check, Printer, Package, Clock, ChevronRight, X } from 'lucide-react';
 import { formatMoney } from '../../zones';
 
@@ -28,18 +28,30 @@ const SpecsLink = ({ color, onOpen, t }) => (
     </span>
 );
 
+// useLayoutEffect previent d'un rendu serveur, et la fiche n'existe qu'apres un clic.
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 /**
  * Fiche modele en popup : galerie photo, argumentaire, caracteristiques et CTA.
- * Positionnee en absolu a la hauteur de la carte cliquee : dans l'iframe
- * WordPress, un position:fixed se cale sur toute la hauteur du tunnel et
- * finirait hors de l'ecran du visiteur.
+ * Sans "band", elle est en position:fixed, donc centree sur l'ecran du visiteur.
+ * Avec "band" (cas de l'iframe WordPress, ou le cadre fait toute la hauteur du
+ * tunnel et ou position:fixed se calerait hors de l'ecran), elle est posee en
+ * absolu et centree dans la bande reellement visible.
  */
-const SpecsModal = ({ model, top, onClose, onSelect, t }) => {
+const SpecsModal = ({ model, band, onClose, onSelect, t }) => {
     const [shot, setShot] = useState(0);
     // Paysage : on remplit le cadre. Portrait : on garde la borne entiere.
     const [fit, setFit] = useState('cover');
+    const panelRef = useRef(null);
+    const [top, setTop] = useState(band ? band.top + 16 : 0);
 
     useEffect(() => { setShot(0); }, [model?.id]);
+
+    useIsoLayoutEffect(() => {
+        if (!band || !panelRef.current) return;
+        const h = panelRef.current.offsetHeight;
+        setTop(band.top + Math.max(16, (band.height - h) / 2));
+    }, [band && band.top, band && band.height, model?.id]);
 
     useEffect(() => {
         const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -52,11 +64,8 @@ const SpecsModal = ({ model, top, onClose, onSelect, t }) => {
     const lines = String(model.specs || '').split(/\r?\n/).filter(Boolean);
     const images = (model.images || []).filter(Boolean);
 
-    return (
-        <div className='absolute inset-0 z-50'>
-            <div className='absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200' onClick={onClose} />
-            <div className='absolute left-0 right-0 px-4' style={{ top }}>
-                <div className='relative mx-auto w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200'>
+    const panel = (
+        <div ref={panelRef} className='relative w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200'>
                     <button
                         type='button' onClick={onClose} aria-label={t('step2.specs.close')}
                         className='absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-lg backdrop-blur transition-colors hover:bg-white hover:text-gray-900'
@@ -112,15 +121,29 @@ const SpecsModal = ({ model, top, onClose, onSelect, t }) => {
                             </>
                         )}
 
-                        <button
-                            type='button' onClick={() => onSelect(model.id)}
-                            className='mt-8 w-full rounded-2xl bg-[#BE2A55] px-6 py-4 text-sm font-black uppercase tracking-widest text-white shadow-lg transition-transform hover:scale-[1.01]'
-                        >
-                            {t('step2.specs.choose')}
-                        </button>
-                    </div>
-                </div>
+            <button
+                type='button' onClick={() => onSelect(model.id)}
+                className='mt-8 w-full rounded-2xl bg-[#BE2A55] px-6 py-4 text-sm font-black uppercase tracking-widest text-white shadow-lg transition-transform hover:scale-[1.01]'
+            >
+                {t('step2.specs.choose')}
+            </button>
             </div>
+        </div>
+    );
+
+    if (!band) {
+        return (
+            <div className='fixed inset-0 z-50 overflow-y-auto overscroll-contain'>
+                <div className='fixed inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200' onClick={onClose} />
+                <div className='relative flex min-h-full items-center justify-center p-4'>{panel}</div>
+            </div>
+        );
+    }
+
+    return (
+        <div className='absolute inset-0 z-50'>
+            <div className='absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200' onClick={onClose} />
+            <div className='absolute left-0 right-0 flex justify-center px-4' style={{ top }}>{panel}</div>
         </div>
     );
 };
@@ -223,20 +246,39 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
     const configSectionRef = useRef(null);
     const rootRef = useRef(null);
 
-    // Fiche modele : on la cale a la hauteur de la carte cliquee, et on l'empeche
-    // de depasser le bas du tunnel (l'iframe WordPress coupe ce qui depasse).
     const [specsModal, setSpecsModal] = useState(null);
 
+    // Page seule : la fiche est en position:fixed, donc centree sur l'ecran, d'ou
+    // qu'on ait clique. Dans l'iframe WordPress c'est impossible : le cadre fait
+    // toute la hauteur du tunnel, un element fixe se centrerait sur cette hauteur
+    // et non sur l'ecran. On mesure donc la bande reellement visible avec un
+    // IntersectionObserver, qui tient compte du decoupage par la page parente.
     const openSpecs = (model, e) => {
+        const full = { ...model, images: machineGallery[model.id] || [] };
         const root = rootRef.current;
-        let top = 24;
-        if (root) {
-            const card = e.currentTarget.closest('button') || e.currentTarget;
-            const offset = card.getBoundingClientRect().top - root.getBoundingClientRect().top;
-            const limit = Math.max(24, root.offsetHeight - 660);
-            top = Math.min(Math.max(24, offset - 24), limit);
+        const inFrame = typeof window !== 'undefined' && window.self !== window.top;
+
+        if (!inFrame || !root || typeof IntersectionObserver === 'undefined') {
+            setSpecsModal({ model: full, band: null });
+            return;
         }
-        setSpecsModal({ model: { ...model, images: machineGallery[model.id] || [] }, top });
+
+        // Position d'attente : la carte cliquee, forcement a l'ecran.
+        const card = e.currentTarget.closest('button') || e.currentTarget;
+        const cardRect = card.getBoundingClientRect();
+        setSpecsModal({
+            model: full,
+            band: { top: cardRect.top - root.getBoundingClientRect().top, height: cardRect.height }
+        });
+
+        const io = new IntersectionObserver(([entry]) => {
+            io.disconnect();
+            const visible = entry && entry.intersectionRect;
+            if (!visible || !visible.height) return;
+            const top = visible.top - root.getBoundingClientRect().top;
+            setSpecsModal(prev => (prev ? { ...prev, band: { top, height: visible.height } } : prev));
+        }, { threshold: 0 });
+        io.observe(root);
     };
 
     useEffect(() => {
@@ -661,7 +703,7 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
 
             {specsModal && (
                 <SpecsModal
-                    model={specsModal.model} top={specsModal.top} t={t}
+                    model={specsModal.model} band={specsModal.band} t={t}
                     onClose={() => setSpecsModal(null)}
                     onSelect={(id) => { setSpecsModal(null); handleModelSelect(id); }}
                 />
