@@ -620,6 +620,32 @@ export const locales = {
     "step2.logistics.flexible_times": { fr: "Dépose et reprise à l'heure de votre choix, sans limite d'heures", en: "Drop-off and pickup at the time you choose, no time limit" },
     "price.detail.no_time_limit": { fr: "Durée : toute la soirée, sans limite d'heures", en: "Duration: all evening, no time limit" },
     "lead.contact": { fr: "Une question ? {contact}", en: "Any question? {contact}" },
+    // --- FICHE TECHNIQUE DES BORNES (petit i sur les cartes modele) ---
+    "step2.specs.more": { fr: "Plus de détails", en: "More details" },
+    "step2.specs.choose": { fr: "Choisir ce modèle", en: "Choose this model" },
+    "step2.specs.close": { fr: "Fermer", en: "Close" },
+    "step2.specs.aria": { fr: "Voir la fiche technique", en: "View the spec sheet" },
+    "step2.specs.title": { fr: "Fiche technique", en: "Spec sheet" },
+    "step2.specs.numerique": {
+        fr: "Capteur Sony STARVIS 2, objectif f/1.2\nFlash LED intelligent, technologie propriétaire\nSans impression : galerie en ligne et collecte d’e-mails conforme RGPD\nÉcran 18,5 pouces, bois et aluminium, 60×40×40 cm\nInstallation en 1 minute, retrait possible à Arcueil (94)",
+        en: "Sony STARVIS 2 sensor, f/1.2 lens\nSmart LED flash, proprietary technology\nNo printing: online gallery and GDPR-compliant email capture\n18.5-inch screen, wood and aluminium, 60×40×40 cm\nSet up in 1 minute, pickup available in Arcueil (94)"
+    },
+    "step2.specs.150": {
+        fr: "Capteur Sony STARVIS 2, objectif f/1.2\nImprimante DNP QW410 : une photo toutes les 19 secondes\n150 tirages inclus, galerie en ligne illimitée\nÉcran 18,5 pouces, bois et aluminium, 60×40×40 cm, 12 à 30 kg\nInstallation en 1 minute, retrait possible à Arcueil (94)",
+        en: "Sony STARVIS 2 sensor, f/1.2 lens\nDNP QW410 printer: one photo every 19 seconds\n150 prints included, unlimited online gallery\n18.5-inch screen, wood and aluminium, 60×40×40 cm, 12 to 30 kg\nSet up in 1 minute, pickup available in Arcueil (94)"
+    },
+    "step2.specs.illimite": {
+        fr: "Capteur Sony STARVIS 2, objectif f/1.2\nImprimante DNP DS620, papier Premium Digital : une photo en 9 secondes\nTirages illimités, pas de file d’attente\nÉcran 18,5 pouces, bois et aluminium, 60×40×40 cm\nInstallation en 1 minute, retrait possible à Arcueil (94)",
+        en: "Sony STARVIS 2 sensor, f/1.2 lens\nDNP DS620 printer, Premium Digital paper: one photo in 9 seconds\nUnlimited prints, no queue\n18.5-inch screen, wood and aluminium, 60×40×40 cm\nSet up in 1 minute, pickup available in Arcueil (94)"
+    },
+    "step2.specs.Signature": {
+        fr: "Capteur Nikon haut de gamme, qualité studio\nImprimante DNP DS620 : une photo en 9 secondes, tirages illimités\nHêtre massif et structure aluminium, écran 21 pouces\n60×60×140 cm et 60 kg : livraison et installation par un technicien\nFabriquée en France, en région parisienne",
+        en: "High-end Nikon sensor, studio quality\nDNP DS620 printer: one photo in 9 seconds, unlimited prints\nSolid beech and aluminium frame, 21-inch screen\n60×60×140 cm and 60 kg: delivered and installed by a technician\nMade in France, in the Paris region"
+    },
+    "step2.specs.360": {
+        fr: "Plateforme rotative et captation vidéo\n3 heures d’animation incluses, animateur présent\nLivraison et installation par un technicien\nPartage immédiat des vidéos, galerie en ligne",
+        en: "Rotating platform and video capture\n3 hours of hosting included, host on site\nDelivered and installed by a technician\nInstant video sharing, online gallery"
+    },
 };
 
 // --- POLONAIS : fusionné depuis src/locales.pl.js ---

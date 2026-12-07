@@ -1,7 +1,130 @@
 // src/components/steps/Step2Config.jsx
-import React, { useEffect, useRef } from 'react';
-import { Truck, Video, Zap, Gem, Ban, Music, RefreshCcw, Star, Check, Printer, Package, Clock } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Truck, Video, Zap, Gem, Ban, Music, RefreshCcw, Star, Check, Printer, Package, Clock, ChevronRight, X } from 'lucide-react';
 import { formatMoney } from '../../zones';
+
+/**
+ * "Plus de details" : lien a la fin du texte de presentation, qui ouvre la fiche
+ * complete du modele (photos + arguments + caracteristiques).
+ * La carte est un <button> avec overflow-hidden : la fiche ne peut pas vivre
+ * dedans, elle est rendue par Step2Config, a la racine de l'etape.
+ */
+const specsLinkColors = {
+    yellow: 'text-yellow-600 decoration-yellow-300',
+    blue: 'text-blue-600 decoration-blue-300',
+    purple: 'text-purple-600 decoration-purple-300',
+    pink: 'text-pink-600 decoration-pink-300'
+};
+
+const SpecsLink = ({ color, onOpen, t }) => (
+    <span
+        role='button' tabIndex={0} aria-label={t('step2.specs.aria')}
+        onClick={onOpen}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpen(e); }}
+        className={`mt-3 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider cursor-pointer underline decoration-2 underline-offset-4 transition-opacity hover:opacity-60 ${specsLinkColors[color] || specsLinkColors.blue}`}
+    >
+        {t('step2.specs.more')}
+        <ChevronRight className='h-3.5 w-3.5' />
+    </span>
+);
+
+/**
+ * Fiche modele en popup : galerie photo, argumentaire, caracteristiques et CTA.
+ * Positionnee en absolu a la hauteur de la carte cliquee : dans l'iframe
+ * WordPress, un position:fixed se cale sur toute la hauteur du tunnel et
+ * finirait hors de l'ecran du visiteur.
+ */
+const SpecsModal = ({ model, top, onClose, onSelect, t }) => {
+    const [shot, setShot] = useState(0);
+    // Paysage : on remplit le cadre. Portrait : on garde la borne entiere.
+    const [fit, setFit] = useState('cover');
+
+    useEffect(() => { setShot(0); }, [model?.id]);
+
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+
+    if (!model) return null;
+
+    const lines = String(model.specs || '').split(/\r?\n/).filter(Boolean);
+    const images = (model.images || []).filter(Boolean);
+
+    return (
+        <div className='absolute inset-0 z-50'>
+            <div className='absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-200' onClick={onClose} />
+            <div className='absolute left-0 right-0 px-4' style={{ top }}>
+                <div className='relative mx-auto w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200'>
+                    <button
+                        type='button' onClick={onClose} aria-label={t('step2.specs.close')}
+                        className='absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-lg backdrop-blur transition-colors hover:bg-white hover:text-gray-900'
+                    >
+                        <X className='h-5 w-5' />
+                    </button>
+
+                    {images.length > 0 && (
+                        <div className='relative h-56 w-full bg-gradient-to-b from-gray-50 to-gray-100 sm:h-72'>
+                            {fit === 'contain' && (
+                                <img src={images[shot]} alt='' aria-hidden='true' className='absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl' />
+                            )}
+                            <img
+                                src={images[shot]} alt={model.name}
+                                onLoad={(e) => setFit(e.target.naturalWidth >= e.target.naturalHeight ? 'cover' : 'contain')}
+                                className={`relative h-full w-full ${fit === 'cover' ? 'object-cover' : 'object-contain'}`}
+                            />
+                            {images.length > 1 && (
+                                <div className='absolute bottom-3 left-3 flex gap-2'>
+                                    {images.map((src, i) => (
+                                        <button
+                                            key={src} type='button' onClick={() => setShot(i)}
+                                            className={`h-12 w-16 overflow-hidden rounded-lg border-2 bg-white transition-all ${i === shot ? 'border-[#BE2A55] shadow-lg' : 'border-white opacity-60 hover:opacity-100'}`}
+                                        >
+                                            <img src={src} alt='' className='h-full w-full object-cover' />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    <div className='p-6 sm:p-8'>
+                        <h3 className='text-2xl font-black text-gray-900 sm:text-3xl'>{model.name}</h3>
+                        {model.subtitle && (
+                            <p className={`mt-1 text-[11px] font-black uppercase tracking-widest ${(specsLinkColors[model.hoverColor] || specsLinkColors.blue).split(' ')[0]}`}>
+                                {model.subtitle}
+                            </p>
+                        )}
+                        <p className='mt-4 text-sm leading-relaxed text-gray-600'>{model.desc}</p>
+
+                        {lines.length > 0 && (
+                            <>
+                                <p className='mt-7 mb-3 text-[10px] font-black uppercase tracking-widest text-gray-400'>{t('step2.specs.title')}</p>
+                                <ul className='grid gap-2.5 sm:grid-cols-2'>
+                                    {lines.map((line, i) => (
+                                        <li key={i} className='flex gap-2 text-xs leading-snug text-gray-700'>
+                                            <Check className='mt-0.5 h-3.5 w-3.5 shrink-0 text-[#BE2A55]' />
+                                            <span>{line}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+
+                        <button
+                            type='button' onClick={() => onSelect(model.id)}
+                            className='mt-8 w-full rounded-2xl bg-[#BE2A55] px-6 py-4 text-sm font-black uppercase tracking-widest text-white shadow-lg transition-transform hover:scale-[1.01]'
+                        >
+                            {t('step2.specs.choose')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 
 /**
  * Composant générique pour une carte de modèle de borne
@@ -9,8 +132,14 @@ import { formatMoney } from '../../zones';
 const ModelCard = ({
     id, isSelected, onSelect, image, name, desc, badge, tagline,
     subtitle, hoverColor = "blue", icon: Icon, isUnlimited = false,
-    priceContent, extraInfo, priceDisplayType = "None", t
+    priceContent, extraInfo, priceDisplayType = "None", specs, t, onOpenSpecs
 }) => {
+
+    const handleOpenSpecs = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (onOpenSpecs) onOpenSpecs({ id, name, subtitle, desc, specs, hoverColor }, e);
+    };
 
     const subtitleColors = {
         yellow: 'text-yellow-600',
@@ -65,7 +194,12 @@ const ModelCard = ({
                     </p>
                 )}
 
-                <p className='text-xs text-gray-500 mb-6 flex-1 mt-2'>{desc}</p>
+                <div className='flex-1 mt-2'>
+                    <p className='text-xs text-gray-500'>{desc}</p>
+                    {specs && <SpecsLink color={hoverColor} onOpen={handleOpenSpecs} t={t} />}
+                </div>
+
+                <span className='block mb-6' />
 
                 {/* Condition sur le flag priceDisplayType pour afficher ou non l'estimation budgétaire */}
                 {priceDisplayType !== "None" && (
@@ -87,6 +221,23 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
         : site.models;
     const opts = site.options;
     const configSectionRef = useRef(null);
+    const rootRef = useRef(null);
+
+    // Fiche modele : on la cale a la hauteur de la carte cliquee, et on l'empeche
+    // de depasser le bas du tunnel (l'iframe WordPress coupe ce qui depasse).
+    const [specsModal, setSpecsModal] = useState(null);
+
+    const openSpecs = (model, e) => {
+        const root = rootRef.current;
+        let top = 24;
+        if (root) {
+            const card = e.currentTarget.closest('button') || e.currentTarget;
+            const offset = card.getBoundingClientRect().top - root.getBoundingClientRect().top;
+            const limit = Math.max(24, root.offsetHeight - 660);
+            top = Math.min(Math.max(24, offset - 24), limit);
+        }
+        setSpecsModal({ model: { ...model, images: machineGallery[model.id] || [] }, top });
+    };
 
     useEffect(() => {
         if (formData.model && configSectionRef.current) {
@@ -210,8 +361,17 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
         360: '/images/machines/PAYSAGE_Videobooth_360_4-min.png'
     };
 
+    // Photos de la fiche detaillee : plusieurs vues quand on en a.
+    const machineGallery = {
+        numerique: ['/images/machines/PAYSAGE_CineBooth_Digital-min.jpg'],
+        150: ['/images/machines/PAYSAGE_CineBooth_2-min.png'],
+        illimite: ['/images/machines/PAYSAGE_Starbooth_Pro-min.png', '/images/machines/PORTRAIT_Starbooth_Pro_3-min.png'],
+        Signature: ['/images/machines/PAYSAGE_Signature_Gala_6-min.png'],
+        360: ['/images/machines/PAYSAGE_Videobooth_360_4-min.png', '/images/machines/PAYSAGE_Videobooth_360_3-min.png']
+    };
+
     return (
-        <div className='space-y-12 animate-in fade-in duration-500'>
+        <div ref={rootRef} className='relative space-y-12 animate-in fade-in duration-500'>
             {!formData.model ? (
                 <div className='text-center'>
                     <h2 className='text-3xl font-black text-gray-900 mb-2'>{t('step2.header.title', { brand: site.brand })}</h2>
@@ -253,7 +413,7 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                             {/* CineBooth Digital : UNIQUEMENT POUR LES CLIENTS CLASSIQUES */}
                             {!isPartnerClient && models.numerique && (
                                 <ModelCard
-                                    t={t} id="numerique" image={machineImages.numerique} hoverColor="yellow"
+                                    specs={t('step2.specs.numerique')} t={t} onOpenSpecs={openSpecs} id="numerique" image={machineImages.numerique} hoverColor="yellow"
                                     name={t('step2.model.digital.name')} desc={t('step2.model.digital.desc')}
                                     badge={t('step2.badge.digital')} tagline={t('step2.badge.pro')} icon={Star}
                                     subtitle={t('step2.model.digital.tagline')}
@@ -266,7 +426,7 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                             {/* CineBooth 150 : UNIQUEMENT POUR LES CLIENTS CLASSIQUES */}
                             {!isPartnerClient && models['150'] && (
                                 <ModelCard
-                                    t={t} id="150" image={machineImages['150']} hoverColor="yellow"
+                                    specs={t('step2.specs.150')} t={t} onOpenSpecs={openSpecs} id="150" image={machineImages['150']} hoverColor="yellow"
                                     name={t('step2.model.150.name')} desc={t('step2.model.150.desc')}
                                     badge={t('step2.badge.150prints')}
                                     subtitle={t('step2.model.150.tagline')}
@@ -278,7 +438,7 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
 
                             {/* CineBooth Illimité : AFFICHÉ POUR TOUT LE MONDE (Clients ET Partenaires) */}
                             {models.illimite && <ModelCard
-                                t={t} id="illimite" image={machineImages.illimite} hoverColor="yellow" isUnlimited
+                                specs={t('step2.specs.illimite')} t={t} onOpenSpecs={openSpecs} id="illimite" image={machineImages.illimite} hoverColor="yellow" isUnlimited
                                 name={t('step2.model.starbooth.name')} desc={t('step2.model.starbooth.desc')}
                                 tagline={t('step2.badge.pro')} icon={Star}
                                 subtitle={t('step2.model.illimite.tagline')}
@@ -297,7 +457,7 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                         <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                             {/* Modèle Signature */}
                             {models.Signature && <ModelCard
-                                t={t} id="Signature" image={machineImages.Signature} hoverColor="purple" isUnlimited
+                                specs={t('step2.specs.Signature')} t={t} onOpenSpecs={openSpecs} id="Signature" image={machineImages.Signature} hoverColor="purple" isUnlimited
                                 name={t('step2.model.signature.name')} desc={t('step2.model.signature.desc')}
                                 tagline={t('step2.model.signature.badge')} icon={Star}
                                 subtitle={t('step2.model.signature.tagline')} // Injection
@@ -314,7 +474,7 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                                 </div>
                             ) : (
                                 <ModelCard
-                                    t={t} id="360" image={machineImages['360']} hoverColor="pink"
+                                    specs={t('step2.specs.360')} t={t} onOpenSpecs={openSpecs} id="360" image={machineImages['360']} hoverColor="pink"
                                     name={t('step2.model.360.name')} desc={t('step2.model.360.desc')}
                                     tagline={t('step2.badge.immersion')} icon={Video}
                                     subtitle={t('step2.model.360.tagline')} // Injection
@@ -497,6 +657,14 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                         )}
                     </div>
                 </div>
+            )}
+
+            {specsModal && (
+                <SpecsModal
+                    model={specsModal.model} top={specsModal.top} t={t}
+                    onClose={() => setSpecsModal(null)}
+                    onSelect={(id) => { setSpecsModal(null); handleModelSelect(id); }}
+                />
             )}
         </div>
     );
