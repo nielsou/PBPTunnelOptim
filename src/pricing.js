@@ -245,6 +245,7 @@ export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
         // base material
         nomBorne,
         nombreMachine: 1,
+        pays: site.countryCode,
         nombreJours: NbJours,
         prixMateriel: Math.round(price_prestation * 100) / 100,
         prixMaterielBrut: Math.round(base_price_prestation * 100) / 100,

@@ -8,7 +8,7 @@ import {
     TEMPLATE_TOOL_PRO_PRICE_HT
 } from '../constants';
 
-import { locales } from '../locales';
+import { locales, INTL_LOCALE } from '../locales';
 import { buildFrenchVatNumber } from './siren';
 
 
@@ -113,6 +113,16 @@ const t = (key, lang, vars = {}) => {
     return text;
 };
 
+/** Paragraphe « stickers » du devis, avec le thème du mois de l'événement (packs mensuels : France seulement). */
+function descriptionStickers(dateEvenement, pays, lang) {
+    const base = t('axonaut.desc.digital_props', lang);
+    const [annee, mois] = (dateEvenement || '').split('-').map(Number);
+    const cle = `stickers.theme.${mois}`;
+    if (pays !== 'fr' || !locales[cle]?.[lang]) return base;
+    const nomMois = new Intl.DateTimeFormat(INTL_LOCALE[lang], { month: 'long' }).format(new Date(annee, mois - 1, 1));
+    return `${base} ${t('axonaut.desc.stickers_theme', lang, { mois: nomMois, theme: t(cle, lang) })}`;
+}
+
 export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
     const TVA_RATE_DEC = 20.0;
     const {
@@ -121,7 +131,7 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
         remiseImpression, supplementAnimation, commercial, dateEvenement,
         adresseLivraisonComplete, nombreJours, templateInclus, livraisonIncluse,
         acomptePct, nombreTirages, heuresAnimations, distanceKm, optionFondIA, optionRGPD, optionSpeaker,
-        company_address_id, discountPercent, discountComment
+        company_address_id, discountPercent, discountComment, pays
     } = inputs;
 
     const formatDate = (dateValue) => {
@@ -273,7 +283,7 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
             "tax_rate": TVA_RATE_DEC,
             "quantity": 1,
             "discount_flat": 20, // Remise totale pour rendre l'option offerte
-            "description": t('axonaut.desc.digital_props', lang)
+            "description": descriptionStickers(dateEvenement, pays, lang)
         });
     }
 

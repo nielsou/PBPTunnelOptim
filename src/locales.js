@@ -202,14 +202,32 @@ export const locales = {
     "price.detail.speaker": { fr: "Enceinte & Musique d'ambiance", en: "Speaker & Ambient Music" },
     // À ajouter dans src/locales.js sous la section "axonaut.desc" ou "axonaut.opt"
     "axonaut.opt.digital_props": {
-        fr: "[Offert] Accessoires et filtres numériques",
-        en: "[Free] Digital props and filters"
+        fr: "[Offert] Stickers et filtres à l'écran",
+        en: "[Free] On-screen stickers and filters"
     },
     // Sous "axonaut.desc"
     "axonaut.desc.digital_props": {
-        fr: "Ajoutez du fun avec vos photos ! Appliquez nos filtres tendance et personnalisez vos poses avec des stickers fun directement sur l'écran.",
-        en: "Add some fun to your photos! Apply our trending filters and personalize your poses with fun digital stickers directly on the screen."
+        fr: "Vos invités décorent leurs photos avec des stickers et des filtres, directement sur l'écran de la borne.",
+        en: "Your guests decorate their photos with stickers and filters, right on the booth's screen."
     },
+    // Suite du paragraphe, pour les événements en France : le thème du mois de l'événement.
+    "axonaut.desc.stickers_theme": {
+        fr: "Le thème des stickers change chaque mois : en {mois}, ce sera <strong>« {theme} »</strong>.",
+        en: "The sticker theme changes every month: in {mois}, it will be <strong>“{theme}”</strong>."
+    },
+    // Mêmes thèmes que les packs posés sur les bornes (event_generator/stickers/_saisons-README.md)
+    "stickers.theme.1": { fr: "Galette des rois et Nouvel An", en: "Epiphany and New Year" },
+    "stickers.theme.2": { fr: "Saint-Valentin et sports d'hiver", en: "Valentine's Day and winter sports" },
+    "stickers.theme.3": { fr: "Carnaval et Mardi gras", en: "Carnival and Mardi Gras" },
+    "stickers.theme.4": { fr: "Pâques et printemps", en: "Easter and spring" },
+    "stickers.theme.5": { fr: "Garden-party et romance", en: "Garden party and romance" },
+    "stickers.theme.6": { fr: "Fête de la musique", en: "Music festival" },
+    "stickers.theme.7": { fr: "Fête nationale du 14 juillet", en: "Bastille Day" },
+    "stickers.theme.8": { fr: "Tropical et pool party", en: "Tropical pool party" },
+    "stickers.theme.9": { fr: "La rentrée", en: "Back to school" },
+    "stickers.theme.10": { fr: "Halloween", en: "Halloween" },
+    "stickers.theme.11": { fr: "Ambiance d'automne", en: "Autumn vibes" },
+    "stickers.theme.12": { fr: "Noël", en: "Christmas" },
     // Sous "price.detail"
     "price.detail.digital_props": {
         fr: "Accessoires numériques (Props)",
