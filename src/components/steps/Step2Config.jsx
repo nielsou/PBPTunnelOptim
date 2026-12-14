@@ -1,7 +1,91 @@
 // src/components/steps/Step2Config.jsx
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Truck, Video, Zap, Gem, Ban, Music, RefreshCcw, Star, Check, Printer, Package, Clock, ChevronRight, X } from 'lucide-react';
+import { Truck, Video, Zap, Gem, Ban, Music, RefreshCcw, Star, Check, Printer, Package, Clock, ChevronRight, X, Smile } from 'lucide-react';
 import { formatMoney } from '../../zones';
+import { MONTH_PACKS, THEME_PACKS, seasonPack, resolveStickerPack, stickerThemeKey, stickerThumb } from '../../stickerPacks';
+
+// Nom du mois dans la langue de la page ("Mars", "March")
+const monthName = (m) => {
+    const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'fr';
+    const s = new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(2000, m - 1, 1));
+    return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+/**
+ * Choix du pack de stickers ("digital props") en deux familles : les 12 thèmes
+ * de l'année (janvier à décembre) et les packs à thème. Le mois de l'événement
+ * est mis en avant et retenu si le client ne touche à rien. Plus le client
+ * personnalise sa borne dans le tunnel, plus il s'y projette.
+ */
+const StickerPicker = ({ formData, setFormData, t }) => {
+    const season = seasonPack(formData.eventDate);
+    const selected = resolveStickerPack(formData.stickerPack, formData.eventDate);
+    // Le thème du mois reste "pas de choix" ('') : il suit la date si elle change
+    const choose = (id) => setFormData(prev => ({ ...prev, stickerPack: id === season.id ? '' : id }));
+
+    const PackCard = ({ p }) => {
+        const on = p.id === selected.id;
+        const isSeason = p === season;
+        const ring = on
+            ? 'border-[#BE2A55] bg-pink-50 shadow-md'
+            : isSeason ? 'border-dashed border-[#BE2A55]/60 bg-pink-50/40 hover:border-[#BE2A55]' : 'border-gray-100 bg-white hover:border-pink-200';
+        return (
+            <button
+                type='button' onClick={() => choose(p.id)} aria-pressed={on}
+                className={`relative text-left rounded-2xl border-2 p-3 transition-all ${ring}`}
+            >
+                {p.month && (
+                    <p className={`text-[10px] font-black uppercase tracking-widest mb-1.5 pr-5 ${isSeason ? 'text-[#BE2A55]' : 'text-gray-400'}`}>
+                        {monthName(p.month)}{isSeason && ` · ${t('step2.stickers.your_month')}`}
+                    </p>
+                )}
+                <div className='grid grid-cols-4 gap-1 mb-2'>
+                    {[1, 2, 3, 4].map(n => (
+                        <img key={n} src={stickerThumb(p, n)} alt='' loading='lazy' className='w-full aspect-square object-contain' />
+                    ))}
+                </div>
+                <p className='text-xs font-black text-gray-900 leading-tight pr-4'>{t(stickerThemeKey(p))}</p>
+                <p className='text-[10px] font-bold uppercase tracking-widest mt-0.5 text-gray-400'>{t('step2.stickers.count', { n: p.count })}</p>
+                {on && <Check className='absolute top-2 right-2 w-4 h-4 text-[#BE2A55]' />}
+            </button>
+        );
+    };
+
+    const Group = ({ title, packs }) => (
+        <section className='space-y-3'>
+            <h4 className='text-[11px] font-black uppercase tracking-widest text-gray-500'>{title}</h4>
+            <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3'>
+                {packs.map(p => <PackCard key={p.id} p={p} />)}
+            </div>
+        </section>
+    );
+
+    return (
+        <div className='bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-6'>
+            <div>
+                <h3 className='text-xl font-black text-gray-900 flex items-center gap-3'>
+                    <Smile className='text-[#BE2A55]' /> {t('step2.stickers.title')}
+                </h3>
+                <p className='text-sm text-gray-500 mt-1'>{t('step2.stickers.desc')}</p>
+            </div>
+
+            <Group title={t('step2.stickers.months')} packs={MONTH_PACKS} />
+            <Group title={t('step2.stickers.themes')} packs={THEME_PACKS} />
+
+            {/* Le pack retenu, en entier : ce que les invités auront à l'écran */}
+            <div className='rounded-3xl bg-gray-50 border border-gray-100 p-5'>
+                <p className='text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3'>
+                    {t('step2.stickers.selected', { theme: t(stickerThemeKey(selected)) })}
+                </p>
+                <div className='grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-2'>
+                    {Array.from({ length: selected.count }, (_, i) => (
+                        <img key={`${selected.id}-${i}`} src={stickerThumb(selected, i + 1)} alt='' loading='lazy' className='w-full aspect-square object-contain' />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
 
 /**
  * "Plus de details" : lien a la fin du texte de presentation, qui ouvre la fiche
@@ -343,9 +427,12 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
     const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
     const handleModelSelect = (id) => {
+        const included = models[id]?.includedPrintsPerPhoto || 1;
         setFormData(prev => ({
             ...prev,
             model: id,
+            // Borne à exemplaires inclus (CineBooth 300) : pas au-delà de ce qui est inclus
+            proImpressions: included > 1 ? Math.min(prev.proImpressions || 1, included) : prev.proImpressions,
             delivery: (id === 'Signature' || id === '360') ? true : prev.delivery,
             proAnimationHours: id === '360' ? '3' : 'none',
             proFondIA: false,
@@ -390,6 +477,10 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
     const isSignature = formData.model === 'Signature';
     const is360 = formData.model === '360';
     const isMultiDay = formData.eventDuration > 1;
+    // Exemplaires par photo inclus dans la borne choisie (CineBooth 300 : 3)
+    const includedPrints = models[formData.model]?.includedPrintsPerPhoto || 1;
+    // Bornes réservées aux commerciaux : calculette seulement, hors partenaires à tarif négocié
+    const showSalesOnly = formData.isCalculatorMode && !isPartnerClient && models['300']?.salesOnly;
 
     // Nombre de cartes CineBooth affichées (partenaires : Illimité seul) → nombre de colonnes
     const essentialCount = isPartnerClient ? 1 : ['numerique', '150', 'illimite'].filter(id => models[id]).length;
@@ -490,6 +581,26 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                             />}
                         </div>
                     </section>
+
+                    {/* SECTION COMMERCIAUX : CineBooth 300, calculette uniquement */}
+                    {showSalesOnly && (
+                        <section>
+                            <h3 className='text-xl font-black text-gray-800 mb-6 flex items-center gap-3'>
+                                <Printer className='text-blue-600' /> {t('step2.collection.sales')}
+                            </h3>
+                            <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+                                <ModelCard
+                                    t={t} id="300" image={machineImages['150']} hoverColor="blue"
+                                    name={t('step2.model.300.name')} desc={t('step2.model.300.desc')}
+                                    badge={t('step2.badge.300prints')}
+                                    subtitle={t('step2.model.300.tagline')}
+                                    onSelect={handleModelSelect} priceContent={<PriceDisplay modelId="300" />}
+                                    extraInfo={<span className='text-[11px] text-gray-400 font-medium mt-1'>{t('step2.degressive')}</span>}
+                                    priceDisplayType={priceDisplayType}
+                                />
+                            </div>
+                        </section>
+                    )}
 
                     {/* SECTION PRESTIGE (2 Colonnes avec Signature et 360) — seulement si le site les propose */}
                     {(models.Signature || models['360']) && <section>
@@ -614,6 +725,11 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                         )}
                     </div>
 
+                    {/* Stickers à l'écran : packs de Paris (pas pour le 360, qui n'en a pas) */}
+                    {!is360 && site.countryCode === 'fr' && (
+                        <StickerPicker formData={formData} setFormData={setFormData} t={t} />
+                    )}
+
                     <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
                         <div className={`p-6 rounded-[2rem] border-2 flex flex-col justify-between ${isFreeTemplate ? 'bg-gray-50 border-gray-200' : 'bg-indigo-50 border-indigo-100'}`}>
                             <div className='flex gap-5'>
@@ -660,7 +776,9 @@ export const Step2Config = ({ formData, setFormData, customColor, pricingData, i
                             </div>
                             <select value={formData.proImpressions} onChange={(e) => handleChange('proImpressions', parseInt(e.target.value))} className='w-full md:w-auto px-4 py-3 rounded-xl bg-white font-bold'>
                                 <option value={1}>{t('step2.option.prints.1print')}</option>
-                                {[2, 3, 4, 5].map(n => <option key={n} value={n}>{t('step2.option.prints.nprints', { n, p: money(unitaryPrices.impressionSup * (n - 1)), s: t(`price.suffix.${priceSuffix}`) })}</option>)}
+                                {includedPrints > 1
+                                    ? Array.from({ length: includedPrints - 1 }, (_, i) => i + 2).map(n => <option key={n} value={n}>{t('step2.option.prints.nprints_incl', { n })}</option>)
+                                    : [2, 3, 4, 5].map(n => <option key={n} value={n}>{t('step2.option.prints.nprints', { n, p: money(unitaryPrices.impressionSup * (n - 1)), s: t(`price.suffix.${priceSuffix}`) })}</option>)}
                             </select>
                         </div>
                     )}

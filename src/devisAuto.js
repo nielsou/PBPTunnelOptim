@@ -5,7 +5,7 @@
 
 import { computePrice } from './pricing';
 import { buildSite, haversineKm, DEFAULT_DEPOT_ID } from './zones';
-import { AXONAUT_FIXED_DEFAULTS, JOURS_PAIEMENT_TOTAL, COMPANY_SPECIFIC_PRICING, TVA_RATE } from './constants';
+import { AXONAUT_FIXED_DEFAULTS, COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL, PRICING_STRATEGY, TVA_RATE } from './constants';
 import { generateAxonautQuotationBody, generateAxonautThirdPartyBody } from './services/axonautService';
 import { getSirenError } from './services/siren';
 
@@ -76,7 +76,13 @@ export function lireDemande(corps, maintenant = new Date()) {
     const aOptionsPro = borne === 'illimite' || borne === 'Signature';
 
     const exemplaires = entier(options.exemplaires, 'exemplaires par photo', 1, 5, 1);
-    if (exemplaires > 1 && !aOptionsPro) throw new DevisRefuse(422, 'Impression multiple : Illimitée ou Signature seulement');
+    // Exemplaires inclus dans la borne (CineBooth 150 : jusqu'à 3, sans supplément)
+    const inclus = PRICING_STRATEGY[borne]?.includedPrintsPerPhoto || 1;
+    if (exemplaires > 1 && !aOptionsPro && exemplaires > inclus) {
+        throw new DevisRefuse(422, inclus > 1
+            ? `Impression multiple : ${inclus} exemplaires au plus sur cette borne (Illimitée ou Signature au-delà)`
+            : 'Impression multiple : Illimitée ou Signature seulement');
+    }
     for (const o of ['fondIA', 'rgpd', 'enceinte']) {
         if (options[o] != null && typeof options[o] !== 'boolean') throw new DevisRefuse(422, `Option ${o} : true ou false`);
     }

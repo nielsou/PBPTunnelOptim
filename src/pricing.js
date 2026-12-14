@@ -4,6 +4,7 @@
 
 import { COMPANY_SPECIFIC_PRICING } from './constants';
 import { formatMoney, haversineKm } from './zones';
+import { resolveStickerPack, stickerThemeKey } from './stickerPacks';
 
 export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
     const models = site.models;
@@ -66,6 +67,8 @@ export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
     let details = [];
     const NbJours = formData.eventDuration;
     const modelData = models[formData.model];
+    // Pack de stickers : le choix du client, sinon le thème du mois de l'événement
+    const stickerPack = resolveStickerPack(formData.stickerPack, formData.eventDate);
     const nomBorne = modelData.name;
 
     const eventMonth = formData.eventDate.slice(0, 7);
@@ -87,11 +90,17 @@ export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
     let base_price_optionImpression = 0;
     let discount_optionImpression = 0;
 
-    if (opts.extraPrintHT != null && formData.proImpressions > 1) {
-        base_price_optionImpression = opts.extraPrintHT * (formData.proImpressions - 1) * NbJours;
+    // Exemplaires par photo inclus dans la borne (CineBooth 300 : 3, plafond aussi) : rien à facturer
+    const includedPrints = modelData.includedPrintsPerPhoto || 1;
+    const nombreTirages = includedPrints > 1
+        ? Math.min(Math.max(1, formData.proImpressions || 1), includedPrints)
+        : formData.proImpressions;
+
+    if (includedPrints === 1 && opts.extraPrintHT != null && nombreTirages > 1) {
+        base_price_optionImpression = opts.extraPrintHT * (nombreTirages - 1) * NbJours;
         price_optionImpression =
             (opts.extraPrintHT - opts.extraPrintFloorHT) * 10 * (1 - Math.pow(0.9, NbJours))
-            + opts.extraPrintFloorHT * (formData.proImpressions - 1) * NbJours;
+            + opts.extraPrintFloorHT * (nombreTirages - 1) * NbJours;
         discount_optionImpression = base_price_optionImpression - price_optionImpression;
     }
 
@@ -123,7 +132,9 @@ export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
                 displayPrice: '✓'
             });
             details.push({
-                label: t('price.detail.digital_props'),
+                label: site.countryCode === 'fr'
+                    ? t('price.detail.stickers', { theme: t(stickerThemeKey(stickerPack)) })
+                    : t('price.detail.digital_props'),
                 priceHT: 0, // Impact nul sur le total
                 daily: false,
                 // Valeur barrée (ex. "24€ TTC")
@@ -184,9 +195,17 @@ export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
         }
 
         // OPTION IMPRESSION
+        if (includedPrints > 1 && nombreTirages > 1) {
+            details.push({
+                label: t('price.detail.prints_included', { n: nombreTirages }),
+                priceHT: 0,
+                daily: false,
+                displayPrice: t('common.included')
+            });
+        }
         if (price_optionImpression > 0) {
             details.push({
-                label: t('price.detail.prints', { qty: NbJours * (formData.proImpressions - 1) }),
+                label: t('price.detail.prints', { qty: NbJours * (nombreTirages - 1) }),
                 priceHT: price_optionImpression,
                 daily: true,
                 originalDisplayPrice: discount_optionImpression > 0.01 ? `+${money(base_price_optionImpression)}` : null,
@@ -247,13 +266,15 @@ export function computePrice({ formData, site, t, isPartnerClient, quoteId }) {
         nombreMachine: 1,
         pays: site.countryCode,
         nombreJours: NbJours,
+        // Nom du dossier du pack (colonne Stickers de Production) ; null = le client n'a rien choisi
+        stickerPack: formData.stickerPack ? stickerPack.id : null,
         prixMateriel: Math.round(price_prestation * 100) / 100,
         prixMaterielBrut: Math.round(base_price_prestation * 100) / 100,
         remiseMateriel: Math.round(discount_prestation * 100) / 100,
 
         // livraison
         livraisonIncluse: formData.delivery,
-        nombreTirages: formData.proImpressions,
+        nombreTirages,
         prixLivraison: Math.round(price_livraison * 100) / 100,
         supplementKilometrique: formData.delivery ? Math.round(supplementKm * 100) / 100 : 0,
         distanceKm: distanceKm,

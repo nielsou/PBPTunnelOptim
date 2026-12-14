@@ -14,6 +14,7 @@ import {
 } from '../constants';
 import { getForcedDepotFromUrl, resolveZone, DEPOTS, COUNTRIES } from '../zones';
 import { computePrice } from '../pricing';
+import { resolveStickerPack } from '../stickerPacks';
 
 
 
@@ -109,6 +110,7 @@ export const useQuoteLogic = () => {
         proRGPD: false,
         delivery: true,
         proImpressions: 1,
+        stickerPack: '',          // '' = thème du mois de l'événement
         templateTool: false,
         optionSpeaker360: false,
         fullName: '',
@@ -287,6 +289,10 @@ export const useQuoteLogic = () => {
             } else {
                 payload.template = toExcelBool(formData.templateTool);
                 payload.prints = formData.proImpressions;
+                // Pack de stickers retenu (nom du dossier, à écrire dans la colonne Stickers de Production)
+                if (site.countryCode === 'fr') {
+                    payload.stickers = resolveStickerPack(formData.stickerPack, formData.eventDate)?.id || '';
+                }
 
                 if (formData.model === 'Signature') {
                     payload.option_IA = toExcelBool(formData.proFondIA);

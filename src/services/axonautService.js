@@ -9,6 +9,7 @@ import {
 } from '../constants';
 
 import { locales, INTL_LOCALE } from '../locales';
+import { STICKER_PACKS, stickerThemeKey } from '../stickerPacks';
 import { buildFrenchVatNumber } from './siren';
 
 
@@ -113,9 +114,12 @@ const t = (key, lang, vars = {}) => {
     return text;
 };
 
-/** Paragraphe « stickers » du devis, avec le thème du mois de l'événement (packs mensuels : France seulement). */
-function descriptionStickers(dateEvenement, pays, lang) {
+/** Paragraphe « stickers » du devis : le pack choisi par le client, sinon le thème du mois
+ *  de l'événement (packs : France seulement). */
+function descriptionStickers(dateEvenement, pays, lang, stickerPack) {
     const base = t('axonaut.desc.digital_props', lang);
+    const choisi = pays === 'fr' && stickerPack && STICKER_PACKS.find(p => p.id === stickerPack);
+    if (choisi) return `${base} ${t('axonaut.desc.stickers_chosen', lang, { theme: t(stickerThemeKey(choisi), lang) })}`;
     const [annee, mois] = (dateEvenement || '').split('-').map(Number);
     const cle = `stickers.theme.${mois}`;
     if (pays !== 'fr' || !locales[cle]?.[lang]) return base;
@@ -131,7 +135,7 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
         remiseImpression, supplementAnimation, commercial, dateEvenement,
         adresseLivraisonComplete, nombreJours, templateInclus, livraisonIncluse,
         acomptePct, nombreTirages, heuresAnimations, distanceKm, optionFondIA, optionRGPD, optionSpeaker,
-        company_address_id, discountPercent, discountComment, pays
+        company_address_id, discountPercent, discountComment, pays, stickerPack
     } = inputs;
 
     const formatDate = (dateValue) => {
@@ -167,12 +171,16 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
         } else if (nomBorne === name150) {
             items.push(
                 t('axonaut.desc.prints_150', lang),
-                t('axonaut.desc.prints_1copy', lang)
+                nombreTirages > 1
+                    ? t('axonaut.desc.prints_ncopies_incl', lang, { n: nombreTirages })
+                    : t('axonaut.desc.prints_1copy', lang)
             );
         } else if (nomBorne === name300) {
             items.push(
                 t('axonaut.desc.prints_300', lang),
-                t('axonaut.desc.prints_1copy', lang)
+                nombreTirages > 1
+                    ? t('axonaut.desc.prints_ncopies_incl', lang, { n: nombreTirages })
+                    : t('axonaut.desc.prints_1copy', lang)
             );
         }
 
@@ -283,7 +291,7 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
             "tax_rate": TVA_RATE_DEC,
             "quantity": 1,
             "discount_flat": 20, // Remise totale pour rendre l'option offerte
-            "description": descriptionStickers(dateEvenement, pays, lang)
+            "description": descriptionStickers(dateEvenement, pays, lang, stickerPack)
         });
     }
 

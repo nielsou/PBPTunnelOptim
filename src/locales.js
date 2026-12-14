@@ -89,6 +89,14 @@ export const locales = {
     "step2.collection.essential": { fr: "Collection CineBooth !", en: "CineBooth Collection!" },
     "step2.collection.prestige": { fr: "Collection Prestige", en: "Prestige Collection" },
     "step2.collection.immersive": { fr: "Expérience Immersive", en: "Immersive Experience" },
+    "step2.collection.sales": { fr: "Réservé aux commerciaux", en: "Sales team only" },
+    "step2.badge.300prints": { fr: "300 impressions", en: "300 prints" },
+    "step2.model.300.name": { fr: "Pack 300 Tirages", en: "300 Prints Pack" },
+    "step2.model.300.tagline": { fr: "Jusqu'à 3 prints / photo offerts", en: "Up to 3 prints / photo included" },
+    "step2.model.300.desc": {
+        fr: "Même tarif que l'Illimité. 300 tirages inclus, et jusqu'à 3 exemplaires de chaque photo sans supplément.",
+        en: "Same price as the Unlimited. 300 prints included, and up to 3 copies of each photo at no extra cost."
+    },
     "step2.logistics.distance_notice": { fr: "Tarif ajusté selon l'adresse de votre événement", en: "Rate adjusted based on your event location" },
     "step2.logistics.prestige_km": {
         fr: "Votre lieu de réception étant éloigné de Paris, un ajustement logistique de {price} s'applique.",
@@ -163,6 +171,7 @@ export const locales = {
     "step2.option.prints.desc": { fr: "Par défaut, la borne imprime 1 exemplaire par prise de vue. Augmentez le nombre de \"prints\" pour que chaque invité sur la photo reparte avec son souvenir.", en: "By default, the booth prints 1 copy per shot. Increase the number of \"prints\" so that each guest in the photo leaves with their souvenir." },
     "step2.option.prints.1print": { fr: "1 print / photo (Inclus)", en: "1 print / photo (Included)" },
     "step2.option.prints.nprints": { fr: "{n} prints (+{p} {s} / jour)", en: "{n} prints (+{p} {s} / day)" },
+    "step2.option.prints.nprints_incl": { fr: "{n} prints / photo (Inclus)", en: "{n} prints / photo (Included)" },
 
     "step2.option.anim.label": { fr: "Animation sur place", en: "On-site hostess" },
     "step2.option.anim.none": { fr: "Sans animateur (Borne autonome)", en: "No assistant (Self-service)" },
@@ -197,6 +206,7 @@ export const locales = {
     "price.detail.km_extra": { fr: "Supplément Kilométrique ({km} km)", en: "Mileage Surcharge ({km} km)" },
     "price.detail.pickup": { fr: "Retrait ({place})", en: "Pick-up ({place})" },
     "price.detail.prints": { fr: "{qty}x supplément d'impression", en: "{qty}x printing supplement" },
+    "price.detail.prints_included": { fr: "{n} impressions par photo", en: "{n} prints per photo" },
     "price.detail.ai_bg": { fr: "Fond IA (personnalisé)", en: "AI Background (custom)" },
     "price.detail.rgpd": { fr: "Conformité RGPD", en: "GDPR Compliance" },
     "price.detail.speaker": { fr: "Enceinte & Musique d'ambiance", en: "Speaker & Ambient Music" },
@@ -228,6 +238,33 @@ export const locales = {
     "stickers.theme.10": { fr: "Halloween", en: "Halloween" },
     "stickers.theme.11": { fr: "Ambiance d'automne", en: "Autumn vibes" },
     "stickers.theme.12": { fr: "Noël", en: "Christmas" },
+    "stickers.theme.mariage": { fr: "Mariage", en: "Wedding" },
+    "stickers.theme.anniversaire": { fr: "Anniversaire", en: "Birthday" },
+    "stickers.theme.evjf": { fr: "EVJF", en: "Hen party" },
+    "stickers.theme.babyshower": { fr: "Baby shower", en: "Baby shower" },
+    "stickers.theme.diplomes": { fr: "Remise de diplômes", en: "Graduation" },
+    "stickers.theme.gatsby": { fr: "Années folles (Gatsby)", en: "Roaring Twenties (Gatsby)" },
+    "stickers.theme.disco": { fr: "Disco et années 80", en: "Disco and the 80s" },
+    "stickers.theme.casino": { fr: "Casino et Las Vegas", en: "Casino and Las Vegas" },
+    "stickers.theme.futuriste": { fr: "Futuriste", en: "Futuristic" },
+    "step2.stickers.months": { fr: "Thèmes de l'année", en: "Themes of the year" },
+    "step2.stickers.themes": { fr: "Thèmes", en: "Themes" },
+    "step2.stickers.your_month": { fr: "Mois de votre événement", en: "Your event's month" },
+    "stickers.theme.aviation": { fr: "Aviation et voyage", en: "Aviation and travel" },
+    "axonaut.desc.stickers_chosen": {
+        fr: "Pack de stickers choisi : <strong>« {theme} »</strong>.",
+        en: "Chosen sticker pack: <strong>“{theme}”</strong>."
+    },
+    "step2.stickers.title": { fr: "Choisissez vos stickers", en: "Choose your stickers" },
+    "step2.stickers.desc": {
+        fr: "Vos invités décorent leurs photos avec ces stickers, directement sur l'écran de la borne. Offert.",
+        en: "Your guests decorate their photos with these stickers, right on the booth's screen. Free."
+    },
+    "step2.stickers.season": { fr: "Thème du mois", en: "Theme of the month" },
+    "step2.stickers.theme": { fr: "Thème", en: "Theme" },
+    "step2.stickers.count": { fr: "{n} stickers", en: "{n} stickers" },
+    "step2.stickers.selected": { fr: "Votre sélection : {theme}", en: "Your pick: {theme}" },
+    "price.detail.stickers": { fr: "Stickers à l'écran : {theme}", en: "On-screen stickers: {theme}" },
     // Sous "price.detail"
     "price.detail.digital_props": {
         fr: "Accessoires numériques (Props)",
@@ -353,6 +390,10 @@ export const locales = {
     "axonaut.desc.prints_300": {
         fr: "300 impressions instantanées sur papier photo Premium Digital brillant 10×15 cm",
         en: "300 instant prints on Premium Digital glossy 10×15 cm photo paper"
+    },
+    "axonaut.desc.prints_ncopies_incl": {
+        fr: "en {n} exemplaires par prise de vue, sans supplément",
+        en: "{n} copies per shot, at no extra cost"
     },
     "axonaut.desc.star_base": {
         fr: "Mise à disposition de notre borne photo <strong>CineBooth Illimité</strong> avec capteur haute performance 4K et flash intelligent",

@@ -25,6 +25,14 @@ export const DELIVERY_COST_PER_KM_HT = 0.45;
 // ======================================================================
 
 // --- Modèles ECO (Prix plancher fixe) ---
+// Tarif de la CineBooth Illimité (« PRO ») : la CineBooth 300 s'aligne dessus.
+const PRIX_ILLIMITE = {
+    priceHT: 354.17,
+    floorPriceHT: 57.00,
+    delivery: 60,
+    animation_hour: 45
+};
+
 export const PRICING_STRATEGY = {
     'numerique': {
         name: 'CineBooth Digital',
@@ -33,26 +41,26 @@ export const PRICING_STRATEGY = {
         delivery: 40,
         animation_hour: 45
     },
+    // Tirages comptés : jusqu'à 3 exemplaires par photo sans supplément (ils puisent dans les 150).
     '150': {
         name: 'CineBooth 150',
         priceHT: 290.83,
         floorPriceHT: 39.00,
         delivery: 60,
-        animation_hour: 45
+        animation_hour: 45,
+        includedPrintsPerPhoto: 3
     },
+    // Réservée aux commerciaux (calculette) : même tarif que l'Illimité,
+    // jusqu'à 3 exemplaires par photo sans supplément.
     '300': {
         name: 'CineBooth 300',
-        priceHT: 370.83,
-        floorPriceHT: 68.00,
-        delivery: 60,
-        animation_hour: 45
+        ...PRIX_ILLIMITE,
+        salesOnly: true,
+        includedPrintsPerPhoto: 3
     },
     'illimite': {
         name: 'CineBooth Illimité',
-        priceHT: 354.17,
-        floorPriceHT: 57.00,
-        delivery: 60,
-        animation_hour: 45
+        ...PRIX_ILLIMITE
     },
     'Signature': {
         name: 'Signature',
