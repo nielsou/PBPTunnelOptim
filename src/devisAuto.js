@@ -86,7 +86,7 @@ export function lireDemande(corps, maintenant = new Date()) {
     const remise = corps.remise ?? null;
     if (remise !== null && !Object.hasOwn(REMISES, remise)) throw new DevisRefuse(422, 'Remise non autorisée');
 
-    const connues = ['creer', 'client', 'evenement', 'borne', 'options', 'remise'];
+    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise'];
     const enTrop = Object.keys(corps).filter((k) => !connues.includes(k));
     if (enTrop.length) throw new DevisRefuse(422, `Champ inconnu : ${enTrop.join(', ')}`);
 
