@@ -1,5 +1,7 @@
 // pages/api/devis.js
 // POST : prépare un devis (aperçu, par défaut) ou le crée dans Axonaut ({ "creer": true }), sans navigateur.
+// { "variante": true } : un autre devis pour la même date que le devis en cours du client (autre borne, plus
+// d'exemplaires, autre option), l'ancien restant valable ; sans ce drapeau, un deuxième devis à la même date est refusé.
 // Réservé à l'agent de la boîte mail : en-tête « Authorization: Bearer <DEVIS_API_TOKEN> ».
 // Sans DEVIS_API_TOKEN dans les variables Vercel, la route est fermée.
 
@@ -21,6 +23,7 @@ export default async function handler(req, res) {
 
     try {
         const creer = req.body?.creer === true;
+        const variante = req.body?.variante === true;
         const demande = lireDemande(req.body);
         const position = await situer(demande.adresse);
 
@@ -31,7 +34,7 @@ export default async function handler(req, res) {
         let societeId = demande.societeId;
         if (cle) {
             societeId = await trouverClient(cle, demande);
-            if (societeId) await verifierDoublon(cle, societeId, demande.date);
+            if (societeId && !variante) await verifierDoublon(cle, societeId, demande.date);
         }
 
         // Calculé avant toute écriture : un devis refusé ne laisse pas de fiche orpheline.
