@@ -385,6 +385,29 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
     return payload;
 }
 
+/**
+ * Demande de devis envoyée à /api/create-quote : seulement les choix du client.
+ * Le serveur recalcule tout (src/server/quoteBuilder.js).
+ */
+export function quoteRequest({ formData, lang, companyId, billingAddressId, acomptePct, mode }) {
+    const champs = ['eventDate', 'eventDuration', 'model', 'proAnimationHours', 'proFondIA', 'proRGPD', 'optionSpeaker',
+        'delivery', 'proImpressions', 'templateTool', 'isPro', 'deliveryLat', 'deliveryLng', 'deliveryCountryCode', 'stickerPack'];
+    return {
+        mode,
+        lang,
+        companyId,
+        companyAddressId: billingAddressId || null,
+        form: Object.fromEntries(champs.map(c => [c, formData[c]])),
+        adresseLivraison: formData.newDeliveryAddressName
+            ? `${formData.newDeliveryAddressName} - ${formData.deliveryFullAddress}`
+            : formData.deliveryFullAddress,
+        acomptePct,
+        discountPercent: formData.discountPercent || 0,
+        discountComment: formData.discountComment || '',
+        salesRep: formData.salesRep || '',
+    };
+}
+
 export const sendAxonautQuotation = async (quotationBody) => {
     const PROXY_URL = '/api/create-quote';
     console.log("SERVICE: Envoi Devis (JSON)...", JSON.stringify(quotationBody, null, 2));

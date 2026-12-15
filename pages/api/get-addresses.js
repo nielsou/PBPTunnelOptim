@@ -1,12 +1,20 @@
+// pages/api/get-addresses.js — mêmes règles d'accès que get-company
+import { isSales, isPartnerId } from '../../src/server/calcSession';
+import { COMPANY_SPECIFIC_PRICING } from '../../src/constants';
+
 export default async function handler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'GET') {
         return res.status(405).json({ message: 'Method Not Allowed' });
     }
 
-    const { companyId } = req.query;
+    const companyId = String(req.query.companyId || '');
 
-    if (!companyId) {
+    if (!/^\d{1,12}$/.test(companyId)) {
         return res.status(400).json({ error: "L'ID de la société (companyId) est requis." });
+    }
+    if (!isSales(req) && !isPartnerId(companyId, COMPANY_SPECIFIC_PRICING)) {
+        return res.status(404).json({ error: "Impossible de récupérer les adresses." });
     }
 
     const AXONAUT_API_KEY = process.env.AXONAUT_API_KEY;

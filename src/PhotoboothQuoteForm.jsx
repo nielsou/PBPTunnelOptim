@@ -5,6 +5,7 @@ import { customColor, SALES_REPS } from './constants';
 
 // Import des Steps
 import { Step0Auth } from './components/steps/Step0Auth';
+import { CalcGate, useCalcSession } from './components/CalcGate';
 import { Step1AxonautDetails } from './components/steps/Step1AxonautDetails';
 import { Step1Event } from './components/steps/Step1Event';
 import { Step2Config } from './components/steps/Step2Config';
@@ -104,6 +105,9 @@ export default function PhotoboothQuoteForm() {
         return false;
     });
 
+    // Calculette : mot de passe (session commerciale vérifiée par le serveur)
+    const [calcSession, setCalcSession] = useCalcSession(isCalculatorMode);
+
     const pricingData = calculatePrice;
     const salesRep = SALES_REPS[formData.salesRep] || null;
 
@@ -133,6 +137,10 @@ export default function PhotoboothQuoteForm() {
 
     // --- RENDER ---
     if (!isClient) return null;
+    if (isCalculatorMode && calcSession === 'checking') {
+        return <div className='min-h-screen flex items-center justify-center'><Loader2 className='w-10 h-10 text-[#BE2A55] animate-spin' /></div>;
+    }
+    if (isCalculatorMode && calcSession !== 'ok') return <CalcGate onUnlock={() => setCalcSession('ok')} />;
     // 1. Écran de chargement (Transition)
     if (isProcessingStep) {
         return (

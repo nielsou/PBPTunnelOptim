@@ -644,34 +644,15 @@ export const useQuoteLogic = () => {
             // ------------------------------------------------
 
             // 3. CRÉATION DU DEVIS
-            // Commercial du devis (business_manager Axonaut) : celui de la calculette, sinon contact@
-            const salesRep = SALES_REPS[formData.salesRep];
-
-            const inputsForAxonaut = {
-                ...pricing.axonautData,
-                ...AXONAUT_FIXED_DEFAULTS,
-                ...(salesRep && { commercial: salesRep.email }),
-                dateEvenement: formData.eventDate,
-                adresseLivraisonComplete: formData.newDeliveryAddressName
-                    ? `${formData.newDeliveryAddressName} - ${formData.deliveryFullAddress}`
-                    : formData.deliveryFullAddress,
-                nombreJours: formData.eventDuration,
-                templateInclus: formData.templateTool,
-                livraisonIncluse: formData.delivery !== false,
-
-                // On utilise la variable calculée
-                acomptePct: finalAcomptePct,
-                discountPercent: isCalculatorMode ? (formData.discountPercent || 0) : 0,
-                discountComment: isCalculatorMode ? (formData.discountComment || '') : ''
-
-            };
-
-            if (billingAddressId) {
-                inputsForAxonaut.company_address_id = billingAddressId;
-            }
-
-            const axonautBody = AxonautService.generateAxonautQuotationBody(inputsForAxonaut, companyId, lang);
-            const quoteResponse = await AxonautService.sendAxonautQuotation(axonautBody);
+            // Le serveur recalcule le prix et les lignes à partir de ces choix (src/server/quoteBuilder.js) ;
+            // remise, acompte choisi et commercial ne sont pris en compte qu'en calculette, avec la session.
+            const quoteResponse = await AxonautService.sendAxonautQuotation(
+                AxonautService.quoteRequest({
+                    formData, lang, companyId, billingAddressId,
+                    acomptePct: finalAcomptePct,
+                    mode: isCalculatorMode ? 'calc' : (formData.isPartnerMode ? 'partner' : 'public'),
+                })
+            );
 
             setAxonautQuoteId(quoteResponse.id);
 

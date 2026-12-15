@@ -1,14 +1,24 @@
 // pages/api/get-company.js
+// Fiche client Axonaut. Commercial connecté (calculette) : n'importe quel client.
+// Sinon : seulement les partenaires à tarif négocié (page /partenaires). Une fiche contient
+// des emails et des téléphones : elle ne sort pas pour un numéro tapé au hasard.
+import { isSales, isPartnerId } from '../../src/server/calcSession';
+import { COMPANY_SPECIFIC_PRICING } from '../../src/constants';
 
 export default async function handler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'GET') {
         return res.status(405).json({ message: 'Method Not Allowed' });
     }
 
-    const { id } = req.query;
+    const id = String(req.query.id || '');
 
-    if (!id) {
+    if (!/^\d{1,12}$/.test(id)) {
         return res.status(400).json({ error: "L'ID de la société est requis." });
+    }
+    // Même réponse qu'un client inconnu : on ne dit pas si le numéro existe
+    if (!isSales(req) && !isPartnerId(id, COMPANY_SPECIFIC_PRICING)) {
+        return res.status(404).json({ error: "Impossible de récupérer les informations de la société." });
     }
 
     const AXONAUT_API_KEY = process.env.AXONAUT_API_KEY;
