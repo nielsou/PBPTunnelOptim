@@ -10,6 +10,7 @@ import {
     AXONAUT_FIXED_DEFAULTS,
     COMPANY_SPECIFIC_PRICING, SALES_REPS,
     ENABLE_WEBHOOK_STEP_1, ENABLE_WEBHOOK_STEP_2, ENABLE_WEBHOOK_STEP_3, ENABLE_WEBHOOK_STEP_4,
+    JOURS_PAIEMENT_TOTAL,
 } from '../constants';
 import { getForcedDepotFromUrl, resolveZone, DEPOTS, COUNTRIES } from '../zones';
 import { computePrice } from '../pricing';
@@ -623,7 +624,7 @@ export const useQuoteLogic = () => {
                 finalAcomptePct = formData.acomptePct;
             } else {
                 // Logique standard pour les clients 
-                if (diffDays < 7) {
+                if (diffDays <= JOURS_PAIEMENT_TOTAL) {
                     finalAcomptePct = 1;
                 } else if (isVipPartner && formData.isPartnerMode) {
                     finalAcomptePct = 0;

@@ -5,7 +5,7 @@
 
 import { computePrice } from './pricing';
 import { buildSite, haversineKm, DEFAULT_DEPOT_ID } from './zones';
-import { AXONAUT_FIXED_DEFAULTS, COMPANY_SPECIFIC_PRICING, TVA_RATE } from './constants';
+import { AXONAUT_FIXED_DEFAULTS, JOURS_PAIEMENT_TOTAL, COMPANY_SPECIFIC_PRICING, TVA_RATE } from './constants';
 import { generateAxonautQuotationBody, generateAxonautThirdPartyBody } from './services/axonautService';
 import { getSirenError } from './services/siren';
 
@@ -152,7 +152,7 @@ export function preparerDevis(d, position, societeId) {
         optionSpeaker: d.enceinte, proAnimationHours: d.animationHeures || 'none',
     };
     const prix = computePrice({ formData, site, t: (cle) => cle, isPartnerClient: false, quoteId: null });
-    const acomptePct = d.dansJours < 7 ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
+    const acomptePct = d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
 
     const corps = generateAxonautQuotationBody({
         ...prix.axonautData,

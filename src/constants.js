@@ -155,6 +155,9 @@ export const AXONAUT_FIXED_DEFAULTS = {
     nombreMachine: 1,
 };
 
+// À 10 jours ou moins de l'événement, la totalité se règle à la commande : le solde est dû à J-10.
+export const JOURS_PAIEMENT_TOTAL = 10;
+
 // Commerciaux (mode calculette : /calculette/<slug>)
 // L'API Axonaut attend l'email du user dans `business_manager` ; l'id est indicatif.
 export const SALES_REPS = {

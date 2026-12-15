@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, Loader2, Info, Check, Calculator, Percent } from 'lucide-react';
 import { getStripePaymentUrl, checkPaymentStatus } from '../../services/axonautService';
-import { COMPANY_SPECIFIC_PRICING } from '../../constants';
+import { COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL } from '../../constants';
 import { INTL_LOCALE } from '../../locales';
 import { formatMoneyExact } from '../../zones';
 
@@ -36,7 +36,7 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
 
     const isVipPartner = Object.keys(COMPANY_SPECIFIC_PRICING).includes(formData.companyId?.toString());
     const diffDays = Math.ceil((new Date(formData.eventDate) - new Date()) / (1000 * 60 * 60 * 24));
-    const isUrgent = diffDays < 7;
+    const isUrgent = diffDays <= JOURS_PAIEMENT_TOTAL;
 
     useEffect(() => {
         if (isCalculatorMode && setFormData) {
@@ -264,7 +264,7 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
                                             <Info className="w-4 h-4 text-amber-700" />
                                         </div>
                                         <p className="text-[11px] leading-relaxed text-amber-800 font-medium">
-                                            Attention, l'événement a lieu dans moins de 7 jours. Le règlement intégral de la commande est fortement conseillé.
+                                            Attention, l'événement a lieu dans {JOURS_PAIEMENT_TOTAL} jours ou moins. Le règlement intégral de la commande est fortement conseillé.
                                         </p>
                                     </div>
                                 )

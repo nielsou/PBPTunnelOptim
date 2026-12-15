@@ -281,8 +281,8 @@ export const locales = {
     "success.new_quote": { fr: "Créer un autre devis", en: "Create another quote" },
     // Ajoutez ces clés (par exemple dans une nouvelle section "step4")
     "step4.notice.full_payment": {
-        fr: "Votre événement ayant lieu dans moins de 7 jours, le règlement intégral de la commande est requis pour valider la réservation.",
-        en: "Since your event is taking place in less than 7 days, full payment is required to confirm the booking."
+        fr: "Votre événement ayant lieu dans 10 jours ou moins, le règlement intégral de la commande est requis pour valider la réservation.",
+        en: "Since your event is taking place in 10 days or less, full payment is required to confirm the booking."
     },
     "step4.checking_payment": {
         fr: "Vérification du paiement...",
