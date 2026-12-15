@@ -7,7 +7,7 @@
 import { computePrice } from '../pricing';
 import { resolveZone, DEFAULT_DEPOT_ID } from '../zones';
 import { generateAxonautQuotationBody } from '../services/axonautService';
-import { AXONAUT_FIXED_DEFAULTS, COMPANY_SPECIFIC_PRICING, SALES_REPS } from '../constants';
+import { AXONAUT_FIXED_DEFAULTS, COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL, SALES_REPS } from '../constants';
 
 export class QuoteRefused extends Error {
     constructor(status, message) { super(message); this.status = status; }
@@ -87,7 +87,7 @@ export function buildQuote(req, { isSales, now = new Date() }) {
     const diffDays = Math.ceil((new Date(f.eventDate) - now) / (1000 * 60 * 60 * 24));
     let acomptePct;
     if (calc && ACOMPTES.includes(req.acomptePct)) acomptePct = req.acomptePct;
-    else if (diffDays < 7) acomptePct = 1;
+    else if (diffDays <= JOURS_PAIEMENT_TOTAL) acomptePct = 1;
     else if (isPartnerClient && isPartnerMode) acomptePct = 0;
     else acomptePct = AXONAUT_FIXED_DEFAULTS.acomptePct;
 
