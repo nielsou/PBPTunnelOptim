@@ -2,7 +2,22 @@
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, Loader2, Info, Check, Calculator, Percent } from 'lucide-react';
 import { getStripePaymentUrl, checkPaymentStatus } from '../../services/axonautService';
-import { COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL } from '../../constants';
+import { COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL, CGV_URL } from '../../constants';
+
+// Mention des CGV, en tout petit sous les boutons de paiement. Le paiement de l'acompte vaut
+// acceptation du devis et des CGV (CGV, article 3) ; un particulier doit savoir avant de payer
+// qu'il n'a pas de droit de rétractation (prestation de loisirs à date déterminée).
+const CgvNotice = ({ t, kind, className = '' }) => {
+    const [avant, apres] = t(`step4.cgv.${kind}`).split('{cgv}');
+    return (
+        <p className={`text-[10px] leading-snug text-gray-400 text-center ${className}`}>
+            {avant}
+            <a href={CGV_URL} target='_blank' rel='noopener noreferrer' className='underline hover:text-gray-600'>{t('step4.cgv.link')}</a>
+            {apres}
+            {kind !== 'partner' && <> {t('step4.cgv.withdrawal')}</>}
+        </p>
+    );
+};
 import { INTL_LOCALE } from '../../locales';
 import { formatMoneyExact } from '../../zones';
 
@@ -151,6 +166,10 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
     const lineDiscountsTTC = lineDiscountsHT * TVA_RATE;
     const depositAmount = finalPriceTTC * activeAcomptePct;
     const isFullPayment = activeAcomptePct === 1;
+    // CGV de Photobooth Paris : France seulement ; pas en calculette (interne) ni en mode demande (pas de paiement)
+    const cgvKind = (isLead || isCalculatorMode || site.countryCode !== 'fr')
+        ? null
+        : isPartnerMode ? 'partner' : (isFullPayment ? 'full' : 'deposit');
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -363,6 +382,7 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
                                     {t('step4.balance_notice')}
                                 </p>
                             )}
+                            {cgvKind && <CgvNotice t={t} kind={cgvKind} className='mt-2' />}
                         </div>
                     </div>
 
@@ -525,6 +545,7 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
                     )}
                 </button>}
             </div>
+            {cgvKind && <CgvNotice t={t} kind={cgvKind} className='mt-3 md:text-right' />}
         </div>
     );
 };

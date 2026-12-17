@@ -166,6 +166,9 @@ export const AXONAUT_FIXED_DEFAULTS = {
 // À 10 jours ou moins de l'événement, la totalité se règle à la commande : le solde est dû à J-10.
 export const JOURS_PAIEMENT_TOTAL = 10;
 
+// Conditions générales de vente (une seule page, en français, pour particuliers et professionnels)
+export const CGV_URL = 'https://www.photobooth-paris.fr/conditions-generales-de-vente/';
+
 // Commerciaux (mode calculette : /calculette/<slug>)
 // L'API Axonaut attend l'email du user dans `business_manager` ; l'id est indicatif.
 export const SALES_REPS = {

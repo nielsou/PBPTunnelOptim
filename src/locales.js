@@ -311,7 +311,7 @@ export const locales = {
 
     // --- STEP 4: ECRAN FINAL ---
     "success.title": { fr: "Merci !", en: "Thank you!" },
-    "success.subtitle": { fr: "Votre devis a été généré avec succès. Vous pouvez le consulter et le signer en ligne dès maintenant.", en: "Your quote has been successfully generated. You can view and sign it online now." },
+    "success.subtitle": { fr: "Votre devis a été généré avec succès. Vous pouvez le consulter et régler l'acompte en ligne dès maintenant.", en: "Your quote has been successfully generated. You can view it and pay the deposit online now." },
     "success.view_quote": { fr: "Voir mon devis", en: "View my quote" },
     "success.send_email": { fr: "M'envoyer le devis par email", en: "Send me the quote by email" },
     "success.email_sent": { fr: "Email envoyé !", en: "Email sent!" },
@@ -342,6 +342,15 @@ export const locales = {
     "step4.payment.deposit_title": { fr: "Acompte à régler ({pct}%)", en: "Deposit to pay ({pct}%)" },
     "step4.payment.btn_full": { fr: "Régler la commande", en: "Pay the order" },
     "step4.payment.btn_deposit": { fr: "Payer l'acompte", en: "Pay the deposit" },
+    // Mention CGV sous les boutons de paiement : {cgv} devient le lien
+    "step4.cgv.deposit": { fr: "En réglant l'acompte, vous acceptez le devis et nos {cgv}.", en: "By paying the deposit, you accept the quote and our {cgv}." },
+    "step4.cgv.full": { fr: "En réglant la commande, vous acceptez le devis et nos {cgv}.", en: "By paying the order, you accept the quote and our {cgv}." },
+    "step4.cgv.partner": { fr: "En validant la commande, vous acceptez le devis et nos {cgv}.", en: "By confirming the order, you accept the quote and our {cgv}." },
+    "step4.cgv.link": { fr: "conditions générales de vente", en: "terms and conditions (in French)" },
+    "step4.cgv.withdrawal": {
+        fr: "Prestation de loisirs à date déterminée, sans droit de rétractation (art. L. 221-28, 12° du Code de la consommation).",
+        en: "Leisure service on a set date, with no right of withdrawal (French Consumer Code, art. L. 221-28, 12°)."
+    },
     "step4.error.payment_link": { fr: "Erreur lors de la récupération du lien de paiement.", en: "Error retrieving the payment link." },
     "step4.with_discount": { fr: "Avec remise", en: "With discount" },
     "step4.total_discount": { fr: "Économie totale", en: "Total savings" },
