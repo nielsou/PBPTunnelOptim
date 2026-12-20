@@ -5,6 +5,7 @@ import { LangFlag } from '../ui/LangFlag';
 import { Calendar, MapPin, Clock, Info, Mail, Phone, ChevronDown, Building2 } from 'lucide-react';
 import { InputField } from '../ui/InputField';
 import { AddressAutocomplete } from '../ui/AddressAutocomplete';
+import { dateSurDevis } from '../../constants';
 
 export const Step1Event = ({ formData, setFormData, lang, setLang, t, site, zone }) => {
     const [dateError, setDateError] = useState('');
@@ -20,6 +21,7 @@ export const Step1Event = ({ formData, setFormData, lang, setLang, t, site, zone
     const daysDiff = getDaysDiff(formData.eventDate);
     const isToday = formData.eventDate === todayStr;
     const isLastMinute = daysDiff > 0 && daysDiff <= 3;
+    const surDevis = formData.isCalculatorMode ? null : dateSurDevis(formData.eventDate);
 
     const handleAddressSelect = (addr) => {
         setFormData(prev => ({
@@ -152,6 +154,7 @@ export const Step1Event = ({ formData, setFormData, lang, setLang, t, site, zone
                             min={todayStr}
                         />
                         {dateError && <p className="text-red-500 text-xs font-bold mt-1 animate-pulse italic">⚠️ {dateError}</p>}
+                        {!dateError && surDevis && <p className="text-red-500 text-xs font-bold mt-1 italic">⚠️ {t('step1.error.sur_devis', { date: surDevis.split('-').reverse().join('/') })}</p>}
                     </div>
                     <InputField
                         label={t('step1.duration.label')}

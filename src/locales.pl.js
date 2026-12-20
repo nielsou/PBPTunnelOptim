@@ -48,6 +48,7 @@ export const pl = {
     "step1.address.placeholder": "Wpisz adres...",
     "step1.venue.placeholder": "Np. Hotel Bristol",
     "step1.error.past_date": "Data nie może być z przeszłości",
+    "step1.error.sur_devis": "{date} nie jest dostępna w rezerwacji automatycznej: skontaktuj się z nami, aby otrzymać indywidualną wycenę.",
     "step1.error.select_address": "Wybierz adres z listy podpowiedzi",
     "step1.today.title": "To na dziś?",
     "step1.today.subtitle": "W przypadku rezerwacji na ten sam dzień skontaktuj się z nami telefonicznie, aby sprawdzić dostępność.",

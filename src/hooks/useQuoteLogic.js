@@ -10,7 +10,7 @@ import {
     AXONAUT_FIXED_DEFAULTS,
     COMPANY_SPECIFIC_PRICING, SALES_REPS,
     ENABLE_WEBHOOK_STEP_1, ENABLE_WEBHOOK_STEP_2, ENABLE_WEBHOOK_STEP_3, ENABLE_WEBHOOK_STEP_4,
-    JOURS_PAIEMENT_TOTAL,
+    JOURS_PAIEMENT_TOTAL, dateSurDevis,
 } from '../constants';
 import { getForcedDepotFromUrl, resolveZone, DEPOTS, COUNTRIES } from '../zones';
 import { computePrice } from '../pricing';
@@ -215,6 +215,8 @@ export const useQuoteLogic = () => {
                     (formData.isCalculatorMode
                         ? formData.eventDate >= new Date().toISOString().split('T')[0]
                         : formData.eventDate > new Date().toISOString().split('T')[0]) &&
+                    // 24 et 31 décembre : devis sur mesure, pas de réservation automatique (calculette exceptée)
+                    (formData.isCalculatorMode || !dateSurDevis(formData.eventDate)) &&
                     formData.newDeliveryAddressName !== '' &&
                     formData.deliveryFullAddress !== '' &&
                     formData.deliveryLat !== null &&

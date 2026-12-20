@@ -7,6 +7,12 @@ export const AXONAUT_THEMES_MAPPING = {
     1: 310524       // 100% d'acompte
 };
 export const TVA_RATE = 1.20; // 20%
+
+// Soirs du 24 et du 31 décembre : pas de réservation automatique, tous les ans, devis sur mesure (Niels, 20/12/2026).
+// Le tunnel ne demande pas l'heure : on refuse un événement qui COMMENCE ce jour-là. Une location de plusieurs jours
+// qui commence avant reste possible (la borne est livrée la veille). La calculette des commerciaux n'est pas concernée.
+export const DATES_SUR_DEVIS = ['12-24', '12-31'];
+export const dateSurDevis = (dateIso) => /^\d{4}-\d{2}-\d{2}$/.test(dateIso || '') && DATES_SUR_DEVIS.includes(dateIso.slice(5)) ? dateIso : null;
 export const TVA_RATE_DECIMAL = 20.0; // Pour le payload Axonaut
 
 // Coordonnées de Paris (Île Saint-Louis, base Photobooth Paris)

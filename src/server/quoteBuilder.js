@@ -7,7 +7,7 @@
 import { computePrice } from '../pricing';
 import { resolveZone, DEFAULT_DEPOT_ID } from '../zones';
 import { generateAxonautQuotationBody } from '../services/axonautService';
-import { AXONAUT_FIXED_DEFAULTS, COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL, SALES_REPS } from '../constants';
+import { AXONAUT_FIXED_DEFAULTS, COMPANY_SPECIFIC_PRICING, JOURS_PAIEMENT_TOTAL, SALES_REPS, dateSurDevis } from '../constants';
 
 export class QuoteRefused extends Error {
     constructor(status, message) { super(message); this.status = status; }
@@ -60,6 +60,7 @@ export function buildQuote(req, { isSales, now = new Date() }) {
 
     const f = lireFormulaire(req.form);
     if (!f.eventDate || f.deliveryLat == null || f.deliveryLng == null) throw new QuoteRefused(400, 'Date ou adresse manquante.');
+    if (mode !== 'calc' && dateSurDevis(f.eventDate)) throw new QuoteRefused(422, 'Date non disponible via la réservation automatique : contactez-nous pour un devis sur mesure.');
 
     // Même dépôt que dans le navigateur : pages internes = Paris, sinon d'après l'adresse
     const forced = mode === 'public' ? null : { id: DEFAULT_DEPOT_ID, internal: true };

@@ -63,6 +63,7 @@ export const locales = {
     "step1.venue.placeholder": { fr: "Ex: Pavillon Royal", en: "Ex: The Ritz" },
     // --- STEP 1 ERREURS ---
     "step1.error.past_date": { fr: "La date ne peut pas être dans le passé", en: "Date cannot be in the past" },
+    "step1.error.sur_devis": { fr: "Le {date} n'est pas disponible via la réservation automatique : contactez-nous pour un devis sur mesure.", en: "{date} is not available for automatic booking: please contact us for a tailored quote." },
     "step1.error.select_address": { fr: "Veuillez sélectionner une adresse dans la liste suggérée", en: "Please select an address from the suggested list" },
     "step1.today.title": { fr: "C'est pour aujourd'hui ?", en: "Is it for today?" },
     "step1.today.subtitle": { fr: "Pour une réservation le jour-même, contactez-nous directement par téléphone pour vérifier la disponibilité immédiate.", en: "For same-day bookings, please contact us directly by phone to check immediate availability." },
