@@ -17,6 +17,9 @@ const REMISES = { etudiant: { pct: 10, libelle: 'Tarif étudiant : -10 % sur la 
 // JAMAIS décidée par l'agent : boite ne l'envoie que sur une décision écrite de Niels (Niels, 22/12/2026, cas Mairie
 // de Colombes : 15 % pour 4 dates réservées d'un coup). Même plafond que la calculette, pas de cumul avec l'étudiant.
 const MAX_REMISE_GLOBALE = 30;
+// Remise sur la BORNE seule (champ « remiseBorne »), comme le tarif étudiant mais au pourcentage décidé par Niels,
+// une décimale (Niels, 22/12/2026, cas Mairie de Colombes : 11,8 %, la dégressivité de 4 jours d'affilée, offerte
+// sur 4 dates séparées). Livraison, animation et options ne bougent pas. Pas de cumul avec une autre remise.
 const JOURS_MINI = 3;          // à 3 jours ou moins, c'est un humain qui confirme
 const PLAFOND_HT = 2500;       // au-delà, c'est un humain qui chiffre
 const JOUR_MS = 24 * 3600 * 1000;
@@ -109,12 +112,25 @@ export function lireDemande(corps, maintenant = new Date()) {
         remiseGlobale = { pct, motif };
     }
 
+    let remiseBorne = null;
+    if (corps.remiseBorne != null) {
+        const rb = corps.remiseBorne;
+        if (typeof rb !== 'object' || Array.isArray(rb)) throw new DevisRefuse(422, 'remiseBorne : { "pct": nombre, "motif": texte } attendu');
+        const enPlus = Object.keys(rb).filter((k) => !['pct', 'motif'].includes(k));
+        if (enPlus.length) throw new DevisRefuse(422, `remiseBorne : champ inconnu ${enPlus.join(', ')}`);
+        const pct = Math.round(Number(rb.pct) * 10) / 10;
+        if (typeof rb.pct !== 'number' || !Number.isFinite(pct) || pct < 0.1 || pct > MAX_REMISE_GLOBALE) throw new DevisRefuse(422, `remiseBorne.pct : entre 0,1 et ${MAX_REMISE_GLOBALE}`);
+        const motif = texte(rb.motif, 'remiseBorne.motif', { requis: true, max: 300 });
+        if (remise !== null || remiseGlobale !== null) throw new DevisRefuse(422, 'Pas de cumul : une seule remise par devis');
+        remiseBorne = { pct, motif };
+    }
+
     // « 30j » : modèle Axonaut « Photobooth - règlement 30d », sans acompte, le client valide le devis par signature
     // (Chorus Pro, mandat administratif, partenaires à 30 jours ; Niels, 22/12/2026, cas Mairie de Colombes).
     const reglement = corps.reglement ?? null;
     if (reglement !== null && reglement !== '30j') throw new DevisRefuse(422, 'Règlement : "30j" ou rien');
 
-    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise', 'remiseGlobale', 'reglement'];
+    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise', 'remiseGlobale', 'remiseBorne', 'reglement'];
     const enTrop = Object.keys(corps).filter((k) => !connues.includes(k));
     if (enTrop.length) throw new DevisRefuse(422, `Champ inconnu : ${enTrop.join(', ')}`);
 
@@ -146,6 +162,7 @@ export function lireDemande(corps, maintenant = new Date()) {
         enceinte: !!options.enceinte,
         remise,
         remiseGlobale,
+        remiseBorne,
         reglement,
     };
 }
@@ -198,8 +215,10 @@ export function preparerDevis(d, position, societeId) {
     }, societeId ?? 0, 'fr');
 
     let remiseHT = 0;
-    if (d.remise) {
-        const { pct, libelle } = REMISES[d.remise];
+    const remiseLigne = d.remise ? REMISES[d.remise]
+        : d.remiseBorne ? { pct: d.remiseBorne.pct, libelle: echappe(d.remiseBorne.motif) } : null;
+    if (remiseLigne) {
+        const { pct, libelle } = remiseLigne;
         const base = corps.products.find((p) => p.product_code === 'P-BASE');
         remiseHT = arrondi((base.price * base.quantity - (base.discount_flat || 0)) * pct / 100);
         base.discount_flat = arrondi((base.discount_flat || 0) + remiseHT);
