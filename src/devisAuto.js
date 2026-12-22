@@ -92,7 +92,12 @@ export function lireDemande(corps, maintenant = new Date()) {
     const remise = corps.remise ?? null;
     if (remise !== null && !Object.hasOwn(REMISES, remise)) throw new DevisRefuse(422, 'Remise non autorisée');
 
-    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise'];
+    // « 30j » : modèle Axonaut « Photobooth - règlement 30d », sans acompte, le client valide le devis par signature
+    // (Chorus Pro, mandat administratif, partenaires à 30 jours ; Niels, 22/12/2026, cas Mairie de Colombes).
+    const reglement = corps.reglement ?? null;
+    if (reglement !== null && reglement !== '30j') throw new DevisRefuse(422, 'Règlement : "30j" ou rien');
+
+    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise', 'reglement'];
     const enTrop = Object.keys(corps).filter((k) => !connues.includes(k));
     if (enTrop.length) throw new DevisRefuse(422, `Champ inconnu : ${enTrop.join(', ')}`);
 
@@ -123,6 +128,7 @@ export function lireDemande(corps, maintenant = new Date()) {
         rgpd: !!options.rgpd,
         enceinte: !!options.enceinte,
         remise,
+        reglement,
     };
 }
 
@@ -158,7 +164,7 @@ export function preparerDevis(d, position, societeId) {
         optionSpeaker: d.enceinte, proAnimationHours: d.animationHeures || 'none',
     };
     const prix = computePrice({ formData, site, t: (cle) => cle, isPartnerClient: false, quoteId: null });
-    const acomptePct = d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
+    const acomptePct = d.reglement === '30j' ? 0 : d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
 
     const corps = generateAxonautQuotationBody({
         ...prix.axonautData,
