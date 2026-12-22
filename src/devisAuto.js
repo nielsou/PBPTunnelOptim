@@ -13,6 +13,10 @@ import { getSirenError } from './services/siren';
 const BORNES = ['numerique', '150', 'illimite', 'Signature', '360'];
 // Seule remise autorisée sans humain : tarif étudiant, sur la borne seule (hors livraison et options).
 const REMISES = { etudiant: { pct: 10, libelle: 'Tarif étudiant : -10 % sur la borne' } };
+// Remise globale sur tout le devis (champ « remiseGlobale »), en pourcentage, comme celle de la calculette. Elle n'est
+// JAMAIS décidée par l'agent : boite ne l'envoie que sur une décision écrite de Niels (Niels, 22/12/2026, cas Mairie
+// de Colombes : 15 % pour 4 dates réservées d'un coup). Même plafond que la calculette, pas de cumul avec l'étudiant.
+const MAX_REMISE_GLOBALE = 30;
 const JOURS_MINI = 3;          // à 3 jours ou moins, c'est un humain qui confirme
 const PLAFOND_HT = 2500;       // au-delà, c'est un humain qui chiffre
 const JOUR_MS = 24 * 3600 * 1000;
@@ -92,12 +96,25 @@ export function lireDemande(corps, maintenant = new Date()) {
     const remise = corps.remise ?? null;
     if (remise !== null && !Object.hasOwn(REMISES, remise)) throw new DevisRefuse(422, 'Remise non autorisée');
 
+    let remiseGlobale = null;
+    if (corps.remiseGlobale != null) {
+        const rg = corps.remiseGlobale;
+        if (typeof rg !== 'object' || Array.isArray(rg)) throw new DevisRefuse(422, 'remiseGlobale : { "pct": nombre, "motif": texte } attendu');
+        const enPlus = Object.keys(rg).filter((k) => !['pct', 'motif'].includes(k));
+        if (enPlus.length) throw new DevisRefuse(422, `remiseGlobale : champ inconnu ${enPlus.join(', ')}`);
+        const pct = entier(rg.pct, 'remiseGlobale.pct', 1, MAX_REMISE_GLOBALE, null);
+        if (pct === null) throw new DevisRefuse(422, 'remiseGlobale.pct manquant');
+        const motif = texte(rg.motif, 'remiseGlobale.motif', { requis: true, max: 300 });
+        if (remise !== null) throw new DevisRefuse(422, 'Pas de cumul : remise étudiante ou remise globale, pas les deux');
+        remiseGlobale = { pct, motif };
+    }
+
     // « 30j » : modèle Axonaut « Photobooth - règlement 30d », sans acompte, le client valide le devis par signature
     // (Chorus Pro, mandat administratif, partenaires à 30 jours ; Niels, 22/12/2026, cas Mairie de Colombes).
     const reglement = corps.reglement ?? null;
     if (reglement !== null && reglement !== '30j') throw new DevisRefuse(422, 'Règlement : "30j" ou rien');
 
-    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise', 'reglement'];
+    const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise', 'remiseGlobale', 'reglement'];
     const enTrop = Object.keys(corps).filter((k) => !connues.includes(k));
     if (enTrop.length) throw new DevisRefuse(422, `Champ inconnu : ${enTrop.join(', ')}`);
 
@@ -128,6 +145,7 @@ export function lireDemande(corps, maintenant = new Date()) {
         rgpd: !!options.rgpd,
         enceinte: !!options.enceinte,
         remise,
+        remiseGlobale,
         reglement,
     };
 }
@@ -175,7 +193,8 @@ export function preparerDevis(d, position, societeId) {
         templateInclus: cadre,
         livraisonIncluse: true,
         acomptePct,
-        discountPercent: 0,
+        discountPercent: d.remiseGlobale ? d.remiseGlobale.pct : 0,
+        discountComment: d.remiseGlobale ? echappe(d.remiseGlobale.motif) : '',
     }, societeId ?? 0, 'fr');
 
     let remiseHT = 0;
@@ -196,10 +215,13 @@ export function preparerDevis(d, position, societeId) {
     }
     if (totalHT > PLAFOND_HT) throw new DevisRefuse(422, `Devis de ${totalHT} € HT : au-delà de ${PLAFOND_HT} €, un humain chiffre`);
 
-    const totalTTC = arrondi(totalHT * TVA_RATE);
+    // Remise globale : appliquée par Axonaut sur le total HT des lignes (global_discount en pourcentage).
+    const remiseGlobaleHT = d.remiseGlobale ? arrondi(totalHT * d.remiseGlobale.pct / 100) : 0;
+    const netHT = arrondi(totalHT - remiseGlobaleHT);
+    const totalTTC = arrondi(netHT * TVA_RATE);
     return {
         corps,
-        resume: { lignes, remiseHT, totalHT, totalTTC, acompteTTC: arrondi(totalTTC * acomptePct), acomptePct, distanceKm: Math.round(distanceKm), adresse: position.libelle },
+        resume: { lignes, remiseHT, remiseGlobaleHT, remiseGlobalePct: d.remiseGlobale?.pct || 0, totalHT: netHT, totalTTC, acompteTTC: arrondi(totalTTC * acomptePct), acomptePct, distanceKm: Math.round(distanceKm), adresse: position.libelle },
     };
 }
 
