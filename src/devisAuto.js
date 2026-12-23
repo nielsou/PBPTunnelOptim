@@ -188,18 +188,23 @@ export function preparerDevis(d, position, societeId) {
     const site = buildSite(DEFAULT_DEPOT_ID);
     const distanceKm = haversineKm(site.origin, position.lat, position.lng);
     if (distanceKm > site.delivery.maxKm) throw new DevisRefuse(422, `Événement à ${Math.round(distanceKm)} km : hors zone de livraison`);
-    if (societeId && COMPANY_SPECIFIC_PRICING[String(societeId)]) throw new DevisRefuse(422, 'Client à tarif négocié : devis à faire par un humain');
+    // Partenaire à tarif négocié (COMPANY_SPECIFIC_PRICING) : son prix et 0 % d'acompte, comme la page /partenaires du
+    // tunnel (modèle « Photobooth - règlement 30d »), à toute date : leur accord est le règlement à J+30 fin de mois
+    // (devis D031226-32 de Cédric, fait 7 jours avant l'événement, en 30 jours).
+    // Niels, 23/12/2026, cas Mama Shelter.
+    const negocie = !!(societeId && COMPANY_SPECIFIC_PRICING[String(societeId)]);
+    if (negocie && (d.remise || d.remiseGlobale || d.remiseBorne)) throw new DevisRefuse(422, 'Client à tarif négocié : pas de remise en plus');
 
     const cadre = !d.est360;
     const formData = {
-        isPro: !!d.societe, isPartnerMode: false, companyId: societeId,
+        isPro: !!d.societe, isPartnerMode: negocie, companyId: societeId,
         model: d.borne, eventDate: d.date, eventDuration: d.jours,
         delivery: true, deliveryLat: position.lat, deliveryLng: position.lng,
         templateTool: cadre, proImpressions: d.exemplaires, proFondIA: d.fondIA, proRGPD: d.rgpd,
         optionSpeaker: d.enceinte, proAnimationHours: d.animationHeures || 'none',
     };
-    const prix = computePrice({ formData, site, t: (cle) => cle, isPartnerClient: false, quoteId: null });
-    const acomptePct = d.reglement === '30j' ? 0 : d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
+    const prix = computePrice({ formData, site, t: (cle) => cle, isPartnerClient: negocie, quoteId: null });
+    const acomptePct = (d.reglement === '30j' || negocie) ? 0 : d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
 
     const corps = generateAxonautQuotationBody({
         ...prix.axonautData,
