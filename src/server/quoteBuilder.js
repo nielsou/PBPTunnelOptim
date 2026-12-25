@@ -87,7 +87,10 @@ export function buildQuote(req, { isSales, now = new Date() }) {
     // Acompte : comme dans le tunnel (useQuoteLogic.handleSubmit)
     const diffDays = Math.ceil((new Date(f.eventDate) - now) / (1000 * 60 * 60 * 24));
     let acomptePct;
-    if (calc && ACOMPTES.includes(req.acomptePct)) acomptePct = req.acomptePct;
+    // Chorus / Coupa : seulement en calculette, toujours sans acompte (Niels, 25/12/2026).
+    const chorus = calc && req.chorus === true;
+    if (chorus) acomptePct = 0;
+    else if (calc && ACOMPTES.includes(req.acomptePct)) acomptePct = req.acomptePct;
     else if (diffDays <= JOURS_PAIEMENT_TOTAL) acomptePct = 1;
     else if (isPartnerClient && isPartnerMode) acomptePct = 0;
     else acomptePct = AXONAUT_FIXED_DEFAULTS.acomptePct;
@@ -108,6 +111,7 @@ export function buildQuote(req, { isSales, now = new Date() }) {
         acomptePct,
         discountPercent,
         discountComment,
+        chorus,
     };
     if (/^\d{1,12}$/.test(String(req.companyAddressId ?? ''))) inputs.company_address_id = Number(req.companyAddressId);
 

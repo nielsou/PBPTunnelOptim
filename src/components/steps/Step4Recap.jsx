@@ -94,7 +94,9 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
     };
 
     const handlePaymentTypeChange = (e) => {
-        if (setFormData) setFormData(prev => ({ ...prev, acomptePct: parseFloat(e.target.value) }));
+        // « chorus » : Chorus Pro, Coupa ou autre plateforme d'achats, sans acompte, modèle dédié (Niels, 25/12/2026).
+        const chorus = e.target.value === 'chorus';
+        if (setFormData) setFormData(prev => ({ ...prev, acomptePct: chorus ? 0 : parseFloat(e.target.value), reglementChorus: chorus }));
     };
     // --- FIN LOGIQUE CALCULETTE ---
 
@@ -460,13 +462,14 @@ export const Step4Recap = ({ formData, setFormData, customColor, pricingData, ha
                                     <label className="text-sm font-bold text-blue-900">Conditions de règlement</label>
                                     <p className="text-xs text-gray-500 mb-2">Totalement indépendant du calcul de la remise ci-dessus.</p>
                                     <select
-                                        value={formData.acomptePct !== undefined ? formData.acomptePct : (isUrgent ? 1 : 0.15)}
+                                        value={formData.reglementChorus ? 'chorus' : (formData.acomptePct !== undefined ? formData.acomptePct : (isUrgent ? 1 : 0.15))}
                                         onChange={handlePaymentTypeChange}
                                         disabled={isVipPartner}
                                         className="w-full px-4 py-3 rounded-xl border border-blue-200 focus:ring-4 focus:ring-blue-100 font-bold text-gray-900 outline-none bg-white disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <option value={1}>Paiement 100% à la commande</option>
                                         <option value={0}>Paiement à 30 jours (0%)</option>
+                                        <option value="chorus">Chorus Pro / Coupa / plateforme d'achats (0%, J+30 fin de mois)</option>
                                         {!isUrgent && <option value={0.15}>Acompte 15% (Standard)</option>}
                                     </select>
                                 </div>

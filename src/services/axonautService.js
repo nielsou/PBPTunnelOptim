@@ -2,6 +2,7 @@
 
 import {
     AXONAUT_THEMES_MAPPING,
+    AXONAUT_THEME_CHORUS,
     AXONAUT_FIXED_DEFAULTS,
     N8N_PROXY_URL,
     PRICING_STRATEGY,
@@ -135,7 +136,7 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
         remiseImpression, supplementAnimation, commercial, dateEvenement,
         adresseLivraisonComplete, nombreJours, templateInclus, livraisonIncluse,
         acomptePct, nombreTirages, heuresAnimations, distanceKm, optionFondIA, optionRGPD, optionSpeaker,
-        company_address_id, discountPercent, discountComment, pays, stickerPack
+        company_address_id, discountPercent, discountComment, pays, stickerPack, chorus
     } = inputs;
 
     const formatDate = (dateValue) => {
@@ -364,7 +365,7 @@ export function generateAxonautQuotationBody(inputs, companyId, lang = 'fr') {
     const payload = {
         "company_id": companyId,
         "company_address_id": company_address_id,
-        "theme_id": AXONAUT_THEMES_MAPPING[acomptePct],
+        "theme_id": chorus ? AXONAUT_THEME_CHORUS : AXONAUT_THEMES_MAPPING[acomptePct],
         "business_manager": commercial,
         "online_payment": true,
         "date": toRfc3339(now),
@@ -405,6 +406,7 @@ export function quoteRequest({ formData, lang, companyId, billingAddressId, acom
         discountPercent: formData.discountPercent || 0,
         discountComment: formData.discountComment || '',
         salesRep: formData.salesRep || '',
+        chorus: !!formData.reglementChorus,
     };
 }
 

@@ -6,6 +6,9 @@ export const AXONAUT_THEMES_MAPPING = {
     0.15: 242890,    // 15% d'acompte
     1: 310524       // 100% d'acompte
 };
+// Chorus Pro, Coupa et autres plateformes d'achats : « Photobooth - Chorus / plateforme 30j fin de mois », sans acompte,
+// règlement à J+30 fin de mois après dépôt de la facture sur la plateforme (Niels, 25/12/2026).
+export const AXONAUT_THEME_CHORUS = 372440;
 export const TVA_RATE = 1.20; // 20%
 
 // Soirs du 24 et du 31 décembre : pas de réservation automatique, tous les ans, devis sur mesure (Niels, 20/12/2026).

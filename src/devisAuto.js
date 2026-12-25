@@ -128,7 +128,9 @@ export function lireDemande(corps, maintenant = new Date()) {
     // « 30j » : modèle Axonaut « Photobooth - règlement 30d », sans acompte, le client valide le devis par signature
     // (Chorus Pro, mandat administratif, partenaires à 30 jours ; Niels, 22/12/2026, cas Mairie de Colombes).
     const reglement = corps.reglement ?? null;
-    if (reglement !== null && reglement !== '30j') throw new DevisRefuse(422, 'Règlement : "30j" ou rien');
+    // « chorus » : Chorus Pro, Coupa ou autre plateforme d'achats, modèle « Photobooth - Chorus / plateforme 30j fin de mois »
+    // (sans acompte, validé par signature ou bon de commande ; Niels, 25/12/2026).
+    if (reglement !== null && reglement !== '30j' && reglement !== 'chorus') throw new DevisRefuse(422, 'Règlement : "30j", "chorus" ou rien');
 
     const connues = ['creer', 'variante', 'client', 'evenement', 'borne', 'options', 'remise', 'remiseGlobale', 'remiseBorne', 'reglement'];
     const enTrop = Object.keys(corps).filter((k) => !connues.includes(k));
@@ -204,7 +206,7 @@ export function preparerDevis(d, position, societeId) {
         optionSpeaker: d.enceinte, proAnimationHours: d.animationHeures || 'none',
     };
     const prix = computePrice({ formData, site, t: (cle) => cle, isPartnerClient: negocie, quoteId: null });
-    const acomptePct = (d.reglement === '30j' || negocie) ? 0 : d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
+    const acomptePct = (d.reglement === '30j' || d.reglement === 'chorus' || negocie) ? 0 : d.dansJours <= JOURS_PAIEMENT_TOTAL ? 1 : AXONAUT_FIXED_DEFAULTS.acomptePct;
 
     const corps = generateAxonautQuotationBody({
         ...prix.axonautData,
@@ -217,6 +219,7 @@ export function preparerDevis(d, position, societeId) {
         acomptePct,
         discountPercent: d.remiseGlobale ? d.remiseGlobale.pct : 0,
         discountComment: d.remiseGlobale ? echappe(d.remiseGlobale.motif) : '',
+        chorus: d.reglement === 'chorus',
     }, societeId ?? 0, 'fr');
 
     let remiseHT = 0;
